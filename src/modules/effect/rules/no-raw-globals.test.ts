@@ -10,6 +10,10 @@ const invalid = (code: string, messageId: string, name: string) => ({
 
 ruleTester().run("no-raw-globals", noRawGlobals, {
   valid: [
+    'import { randomBytes } from "node:crypto"\nrandomBytes(4)',
+    `${imports}import { randomBytes } from "node:crypto"\nconst f = (randomBytes) => randomBytes(4)`,
+    `${imports}import * as crypto from "node:crypto"\ncrypto.createHash("sha256")`,
+    `${imports}import { SecureRandom } from "effect/crypto"\nSecureRandom.randomBytesUnsafe(4)`,
     "export const load = () => fetch(url)\n",
     "export const now = () => Date.now()\n",
     "console.log(value)\n",
@@ -25,6 +29,21 @@ ruleTester().run("no-raw-globals", noRawGlobals, {
     'import * as Fx from "effect/Effect"\nexport const wait = Fx.sleep("1 second")\n',
   ],
   invalid: [
+    invalid(
+      'import { randomBytes as bytes } from "node:crypto"\nbytes(4)',
+      "secureRandom",
+      "crypto.randomBytes"
+    ),
+    invalid(
+      'import * as c from "crypto"\nc.randomUUID()',
+      "secureRandom",
+      "crypto.randomUUID"
+    ),
+    invalid(
+      'import crypto from "node:crypto"\ncrypto.randomBytes(4)',
+      "secureRandom",
+      "crypto.randomBytes"
+    ),
     invalid("export const load = () => fetch(url)\n", "fetch", "fetch"),
     invalid("export const http = fetch\n", "fetch", "fetch"),
     invalid("setTimeout(run, 100)\n", "timer", "setTimeout"),
@@ -38,12 +57,12 @@ ruleTester().run("no-raw-globals", noRawGlobals, {
     invalid("export const n = Math.random()\n", "random", "Math.random"),
     invalid(
       "export const id = crypto.randomUUID()\n",
-      "random",
+      "secureRandom",
       "crypto.randomUUID"
     ),
     invalid(
       "export const bytes = crypto.getRandomValues(new Uint8Array(4))\n",
-      "random",
+      "secureRandom",
       "crypto.getRandomValues"
     ),
     invalid("export const port = process.env.PORT\n", "env", "process.env"),

@@ -1,7 +1,7 @@
 import { defineRule } from "@oxlint/plugins"
 import type { Rule } from "@oxlint/plugins"
 
-import { isKnownArray, methodCall } from "../internal/known-arrays.ts"
+import { isKnownArray, methodCall } from "../../../lib/known-arrays.ts"
 
 /** The pass that, run right before `outer`, makes a two-pass pipeline. */
 const PAIRED: ReadonlyMap<string, string> = new Map([

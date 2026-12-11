@@ -5,7 +5,7 @@ import {
   collectFileTypes,
   isUnknownKeyword,
   someResolved,
-} from "../internal/type-syntax.ts"
+} from "../../../lib/type-syntax.ts"
 import { hasFlag, typedVerdicts } from "../internal/typed.ts"
 
 export const noUnknownTypeAliases: Rule = defineRule({

@@ -29,6 +29,7 @@ In `effect()`: always on via `effect()`.
 | [`no-hand-rolled-retry-loop`](#dahaleezeffectno-hand-rolled-retry-loop) | Disallow hand-rolled retry and polling loops that sleep between attempts. |
 | [`no-hand-rolled-type-guards`](#dahaleezeffectno-hand-rolled-type-guards) | Disallow hand-written runtime type guards that a `Predicate` guard or `Schema.is` already provides. |
 | [`no-inline-schema-compile`](#dahaleezeffectno-inline-schema-compile) | Disallow building a schema and its decoder inside a function and applying it there; hoist both to module scope. |
+| [`no-inline-yield`](#dahaleezeffectno-inline-yield) | Require a named binding for `yield*` inside a literal or call in an Effect, Option or Result generator. |
 | [`no-layer-fresh`](#dahaleezeffectno-layer-fresh) | Disallow `Layer.fresh`, which builds a second instance of a layer the graph would otherwise share. |
 | [`no-legacy-api`](#dahaleezeffectno-legacy-api) | Disallow APIs that Effect 4 code replaces: `Data.TaggedError`, `Schema.Any`, `Promise.race` and `Reflect.get`/`Reflect.apply`. |
 | [`no-managed-runtime-per-call`](#dahaleezeffectno-managed-runtime-per-call) | Disallow `ManagedRuntime.make` inside a function or an instance field, where it builds a runtime per call. |
@@ -39,7 +40,7 @@ In `effect()`: always on via `effect()`.
 | [`no-network-in-transaction`](#dahaleezeffectno-network-in-transaction) | Disallow network calls (`fetch`, `HttpClient` and configured clients) inside a database transaction. |
 | [`no-per-call-cache-construction`](#dahaleezeffectno-per-call-cache-construction) | Disallow building a cache (`Effect.cached*`, `Cache.make`, `ScopedCache.make`, `RcMap.make`) inside an operation that runs per call. |
 | [`no-promise-in-effect-code`](#dahaleezeffectno-promise-in-effect-code) | Disallow `async` functions, top-level `await`, `new Promise` and `.then` in files that use Effect. |
-| [`no-raw-globals`](#dahaleezeffectno-raw-globals) | Disallow the platform globals Effect code reads through services: `fetch`, timers, the clock, randomness, `process.env` and `console`. |
+| [`no-raw-globals`](#dahaleezeffectno-raw-globals) | Disallow raw platform APIs for requests, timers, time, randomness (including Node crypto), environment variables and logging in Effect files. |
 | [`no-real-sleep-in-effect-tests`](#dahaleezeffectno-real-sleep-in-effect-tests) | Disallow sleeps, timeouts and timed schedules in `@effect/vitest` tests that do not drive `TestClock`. |
 | [`no-result-union-types`](#dahaleezeffectno-result-union-types) | Disallow hand-written success-or-failure union types in files that use Effect. |
 | [`no-run-collect-on-unbounded-stream`](#dahaleezeffectno-run-collect-on-unbounded-stream) | Disallow collecting a stream that never ends: `runCollect`, `runFold` and the other end-only consumers on an open source with no terminator. |
@@ -52,7 +53,11 @@ In `effect()`: always on via `effect()`.
 | [`no-unredacted-value-in-diagnostic`](#dahaleezeffectno-unredacted-value-in-diagnostic) | Disallow `Redacted.value` inside logs, span names and annotations, failures and `Error` constructors. |
 | [`no-untyped-try-promise-catch`](#dahaleezeffectno-untyped-try-promise-catch) | Require `Effect.try` and `Effect.tryPromise` to map the thrown value with a `catch`. |
 | [`no-yield-without-star`](#dahaleezeffectno-yield-without-star) | Require `yield*` inside generators driven by `Effect.gen`, `Effect.fn`, `Option.gen` and `Result.gen`. |
+| [`prefer-array-guards`](#dahaleezeffectprefer-array-guards) | Prefer Effect's array guards to zero-length comparisons on known arrays in Effect files. |
+| [`prefer-filter-map`](#dahaleezeffectprefer-filter-map) | Prefer explicit filtering to returning `[]` or a singleton from Effect's `Array.flatMap`. |
 | [`prefer-match-tags-exhaustive`](#dahaleezeffectprefer-match-tags-exhaustive) | Require `Match.tagsExhaustive` in place of a `switch` or `if` chain that dispatches on every `_tag` without a fallback. |
+| [`prefer-named-combinators`](#dahaleezeffectprefer-named-combinators) | Prefer named Option and Result conversions to matches that unwrap a value or lift a Result into Effect. |
+| [`prefer-pipe-style`](#dahaleezeffectprefer-pipe-style) | Prefer a direct call for one Effect transformation on a single-line value and a pipe for nested transformations. |
 | [`prefer-predicate-is-tagged`](#dahaleezeffectprefer-predicate-is-tagged) | Require a `Predicate.isTagged` refinement in place of `\|\|` chains of `_tag` comparisons on one value. |
 | [`prefer-run-main`](#dahaleezeffectprefer-run-main) | Require a platform `runMain` instead of an `Effect.run*` call that launches the program at module top level. |
 | [`prefer-schema-tagged-union`](#dahaleezeffectprefer-schema-tagged-union) | Require tagged unions in Effect files to be declared with `Schema.TaggedUnion` instead of a union of inline `_tag` object types. |
@@ -401,6 +406,14 @@ Disallow building a schema and its decoder inside a function and applying it the
 - **Type information:** not needed
 - **Fix:** —
 
+## `@dahaleez/effect/no-inline-yield`
+
+Require a named binding for `yield*` inside a literal or call in an Effect, Option or Result generator.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
 ## `@dahaleez/effect/no-layer-fresh`
 
 Disallow `Layer.fresh`, which builds a second instance of a layer the graph would otherwise share.
@@ -527,7 +540,7 @@ Disallow `async` functions, top-level `await`, `new Promise` and `.then` in file
 
 ## `@dahaleez/effect/no-raw-globals`
 
-Disallow the platform globals Effect code reads through services: `fetch`, timers, the clock, randomness, `process.env` and `console`.
+Disallow raw platform APIs for requests, timers, time, randomness (including Node crypto), environment variables and logging in Effect files.
 
 - **Default:** on
 - **Type information:** not needed
@@ -673,9 +686,41 @@ Require `yield*` inside generators driven by `Effect.gen`, `Effect.fn`, `Option.
 - **Type information:** not needed
 - **Fix:** autofix
 
+## `@dahaleez/effect/prefer-array-guards`
+
+Prefer Effect's array guards to zero-length comparisons on known arrays in Effect files.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/effect/prefer-filter-map`
+
+Prefer explicit filtering to returning `[]` or a singleton from Effect's `Array.flatMap`.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
 ## `@dahaleez/effect/prefer-match-tags-exhaustive`
 
 Require `Match.tagsExhaustive` in place of a `switch` or `if` chain that dispatches on every `_tag` without a fallback.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/effect/prefer-named-combinators`
+
+Prefer named Option and Result conversions to matches that unwrap a value or lift a Result into Effect.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/effect/prefer-pipe-style`
+
+Prefer a direct call for one Effect transformation on a single-line value and a pipe for nested transformations.
 
 - **Default:** on
 - **Type information:** not needed

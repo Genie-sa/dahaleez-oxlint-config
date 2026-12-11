@@ -2,6 +2,7 @@ import { defineRule } from "@oxlint/plugins"
 import type { ESTree, Rule } from "@oxlint/plugins"
 
 import { memberName } from "../../../lib/ast.ts"
+import { importedMember } from "../../../lib/imports.ts"
 import { importsEffect, isGlobalReference } from "../internal/globals.ts"
 
 type MessageId =
@@ -10,6 +11,7 @@ type MessageId =
   | "microtask"
   | "clock"
   | "random"
+  | "secureRandom"
   | "env"
   | "console"
 
@@ -24,6 +26,13 @@ const GLOBAL_FUNCTIONS: ReadonlyMap<string, MessageId> = new Map<
   ["queueMicrotask", "microtask"],
 ])
 
+const CRYPTO_SOURCES = new Set(["node:crypto", "crypto"])
+const CRYPTO_MEMBERS: ReadonlyMap<string, MessageId> = new Map([
+  ["randomBytes", "secureRandom"],
+  ["randomUUID", "secureRandom"],
+  ["getRandomValues", "secureRandom"],
+])
+
 const GLOBAL_MEMBERS: ReadonlyMap<
   string,
   ReadonlyMap<string, MessageId>
@@ -31,13 +40,7 @@ const GLOBAL_MEMBERS: ReadonlyMap<
   ["Date", new Map<string, MessageId>([["now", "clock"]])],
   ["performance", new Map<string, MessageId>([["now", "clock"]])],
   ["Math", new Map<string, MessageId>([["random", "random"]])],
-  [
-    "crypto",
-    new Map<string, MessageId>([
-      ["randomUUID", "random"],
-      ["getRandomValues", "random"],
-    ]),
-  ],
+  ["crypto", CRYPTO_MEMBERS],
   ["process", new Map<string, MessageId>([["env", "env"]])],
 ])
 
@@ -50,7 +53,7 @@ export const noRawGlobals: Rule = defineRule({
     type: "suggestion",
     docs: {
       description:
-        "Disallow the platform globals Effect code reads through services: `fetch`, timers, the clock, randomness, `process.env` and `console`.",
+        "Disallow raw platform APIs for requests, timers, time, randomness (including Node crypto), environment variables and logging in Effect files.",
     },
     schema: [],
     messages: {
@@ -64,6 +67,8 @@ export const noRawGlobals: Rule = defineRule({
         "Read time from `Clock.currentTimeMillis` or `DateTime.now` instead of `{{name}}`, so tests control it with `TestClock`.",
       random:
         "Draw randomness from `Random` instead of `{{name}}`, so tests can seed it.",
+      secureRandom:
+        'Use the `SecureRandom` service from "effect/crypto" for cryptographic randomness instead of `{{name}}`.',
       env: "Read settings through `Config` instead of `process.env`; the composition root installs the `ConfigProvider`.",
       console:
         "Log with `Effect.log`, `Effect.logInfo` or `Effect.logError` instead of `{{name}}`, so logs carry the fiber's spans and annotations.",
@@ -120,8 +125,14 @@ export const noRawGlobals: Rule = defineRule({
         }
       },
       CallExpression: (node) => {
+        if (!effectFile) {
+          return
+        }
+        const member = importedMember(context, node.callee, CRYPTO_SOURCES)
+        if (member !== undefined && CRYPTO_MEMBERS.has(member)) {
+          report(node.callee, "secureRandom", `crypto.${member}`)
+        }
         if (
-          effectFile &&
           node.callee.type === "Identifier" &&
           node.callee.name === "Date" &&
           isGlobalReference(context, node.callee)

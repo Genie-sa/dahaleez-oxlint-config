@@ -2,6 +2,11 @@ import { defineRule } from "@oxlint/plugins"
 import type { Rule } from "@oxlint/plugins"
 
 import {
+  collectFileTypes,
+  isUnknownKeyword,
+  someResolved,
+} from "../../../lib/type-syntax.ts"
+import {
   annotatedParameters,
   isBoundarySignatureParameter,
   parameterIdentifier,
@@ -9,11 +14,6 @@ import {
   signatureVisitor,
 } from "../internal/signatures.ts"
 import type { ParameterCandidate } from "../internal/signatures.ts"
-import {
-  collectFileTypes,
-  isUnknownKeyword,
-  someResolved,
-} from "../internal/type-syntax.ts"
 import { hasFlag, typedVerdicts, typesOfTypeNodes } from "../internal/typed.ts"
 
 /** An error, rejection or cause is `unknown` by nature: anything can be thrown. */

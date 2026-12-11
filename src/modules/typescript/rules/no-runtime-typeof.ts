@@ -8,8 +8,8 @@ import {
   isTypeParameterAt,
   referencedName,
   someResolved,
-} from "../internal/type-syntax.ts"
-import type { FileTypes } from "../internal/type-syntax.ts"
+} from "../../../lib/type-syntax.ts"
+import type { FileTypes } from "../../../lib/type-syntax.ts"
 import { hasFlag, typedVerdicts, unionParts } from "../internal/typed.ts"
 
 const EQUALITY: ReadonlySet<string> = new Set(["===", "!==", "==", "!="])

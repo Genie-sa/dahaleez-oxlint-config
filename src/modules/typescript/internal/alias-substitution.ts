@@ -1,7 +1,10 @@
 import type { ESTree } from "@oxlint/plugins"
 
-import { collectFileTypes, isGlobalTypeReference } from "./type-syntax.ts"
-import type { FileTypes } from "./type-syntax.ts"
+import {
+  collectFileTypes,
+  isGlobalTypeReference,
+} from "../../../lib/type-syntax.ts"
+import type { FileTypes } from "../../../lib/type-syntax.ts"
 
 /** The type context of one file, shared by the rules that resolve aliases. */
 export interface TypeScope {

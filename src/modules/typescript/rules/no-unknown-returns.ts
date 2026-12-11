@@ -1,14 +1,14 @@
 import { defineRule } from "@oxlint/plugins"
 import type { ESTree, Rule } from "@oxlint/plugins"
 
-import { signatureVisitor } from "../internal/signatures.ts"
 import {
   collectFileTypes,
   isGlobalTypeReference,
   isUnknownKeyword,
   someResolved,
-} from "../internal/type-syntax.ts"
-import type { FileTypes } from "../internal/type-syntax.ts"
+} from "../../../lib/type-syntax.ts"
+import type { FileTypes } from "../../../lib/type-syntax.ts"
+import { signatureVisitor } from "../internal/signatures.ts"
 import { hasFlag, typedVerdicts, typesOfTypeNodes } from "../internal/typed.ts"
 
 const PROMISES: ReadonlyArray<string> = ["Promise", "PromiseLike"]

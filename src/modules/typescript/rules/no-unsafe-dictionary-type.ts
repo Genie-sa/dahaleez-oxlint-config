@@ -3,17 +3,17 @@ import type { ESTree, Rule } from "@oxlint/plugins"
 
 import { ancestors } from "../../../lib/ast.ts"
 import type { TsrsFile } from "../../../lib/tsrs.ts"
+import {
+  isGlobalTypeReference,
+  referencedName,
+  typeBindingAt,
+} from "../../../lib/type-syntax.ts"
 import { collectTypeScope } from "../internal/alias-substitution.ts"
 import type { TypeScope } from "../internal/alias-substitution.ts"
 import {
   isUnsafeDictionary,
   isUnsafeDictionaryValue,
 } from "../internal/dictionary-types.ts"
-import {
-  isGlobalTypeReference,
-  referencedName,
-  typeBindingAt,
-} from "../internal/type-syntax.ts"
 import {
   hasFlag,
   typedVerdicts,

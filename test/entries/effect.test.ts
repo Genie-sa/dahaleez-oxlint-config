@@ -18,6 +18,50 @@ export default defineConfig({
  * ones, so it reports the run as well.
  */
 const FILES = {
+  "src/conversions.ts": `import { Array, Effect, Option, pipe } from "effect"
+
+export const program = Effect.gen(function* () {
+  const value = yield* Effect.succeed(1)
+
+  return { value }
+})
+
+export const positive = (items: ReadonlyArray<number>): ReadonlyArray<number> =>
+  Array.filter(items, (n) => n > 0)
+
+export const empty = (items: ReadonlyArray<string>): boolean =>
+  Array.isReadonlyArrayEmpty(items)
+
+export const unwrap = (item: Option.Option<string>): string | undefined =>
+  Option.getOrUndefined(item)
+
+export const double = (item: Option.Option<number>): number | undefined =>
+  pipe(item, Option.map((n) => n * 2), Option.getOrUndefined)
+`,
+  "src/guard.ts": `import { Effect } from "effect"
+
+export const empty = (items: ReadonlyArray<string>) => Effect.succeed(items.length === 0)
+`,
+  "src/collect.ts": `import { Array } from "effect"
+
+export const positive = (items: ReadonlyArray<number>): ReadonlyArray<number> =>
+  Array.flatMap(items, (n) => n > 0 ? [n] : [])
+`,
+  "src/unwrap.ts": `import { Option } from "effect"
+
+export const unwrap = (item: Option.Option<string>): string | undefined =>
+  Option.match(item, { onNone: () => undefined, onSome: (value) => value })
+`,
+  "src/pipe.ts": `import { Option, pipe } from "effect"
+
+export const unwrap = (item: Option.Option<string>): string | undefined => pipe(item, Option.getOrUndefined)
+`,
+  "src/inline.ts": `import { Effect } from "effect"
+
+export const program = Effect.gen(function* () {
+  return { value: yield* Effect.succeed(1) }
+})
+`,
   "src/zod.d.ts": `declare module "zod" {
   export const z: { readonly string: () => string }
 }
@@ -78,11 +122,16 @@ describe("effect()", () => {
     })
     expect(findingsOf(diagnostics)).toStrictEqual([
       "src/app.ts @dahaleez/effect(prefer-run-main)",
+      "src/collect.ts @dahaleez/effect(prefer-filter-map)",
       "src/fetcher.ts @dahaleez/effect(no-promise-in-effect-code)",
+      "src/guard.ts @dahaleez/effect(prefer-array-guards)",
+      "src/inline.ts @dahaleez/effect(no-inline-yield)",
       "src/main.ts @dahaleez/effect(no-run-outside-root)",
       "src/main.ts @dahaleez/effect(prefer-run-main)",
+      "src/pipe.ts @dahaleez/effect(prefer-pipe-style)",
       "src/run.ts @dahaleez/effect(no-run-outside-root)",
       "src/schema.ts @dahaleez/effect(banned-imports)",
+      "src/unwrap.ts @dahaleez/effect(prefer-named-combinators)",
       "src/user.ts @dahaleez/effect(effect-import-style)",
       "src/user.ts @dahaleez/effect(no-effect-ordie)",
     ])
