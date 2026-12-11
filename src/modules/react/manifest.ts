@@ -91,7 +91,7 @@ export const reactManifest: ModuleManifest<
     "prefer-updater-function": {},
     "require-effect-cleanup": {},
     "require-effect-dependencies": {},
-    "require-effect-reason": {},
+    "require-effect-reason": { defaultOff: true },
     "require-ime-safe-enter-handler": {},
     "valid-effect-cleanup": {},
   },

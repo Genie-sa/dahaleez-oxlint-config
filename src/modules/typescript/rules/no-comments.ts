@@ -10,16 +10,25 @@ const DIRECTIVES: ReadonlyArray<string> = [
   "@jsxRuntime",
   "@jsxImportSource",
   "@effect-diagnostics",
+  "@effect-diagnostics-next-line",
   "@vitest-environment",
   "@type",
   "<reference",
   "<amd-module",
   "prettier-ignore",
+  "prettier-ignore-start",
+  "prettier-ignore-end",
   "eslint-disable",
+  "eslint-disable-next-line",
+  "eslint-disable-line",
   "eslint-enable",
   "oxlint-disable",
+  "oxlint-disable-next-line",
+  "oxlint-disable-line",
   "oxlint-enable",
   "oxfmt-ignore",
+  "oxfmt-ignore-start",
+  "oxfmt-ignore-end",
   "#__PURE__",
   "@__PURE__",
   "#__NO_SIDE_EFFECTS__",
@@ -29,7 +38,7 @@ const DIRECTIVES: ReadonlyArray<string> = [
   "istanbul ignore",
 ]
 
-const MARKER = /^(?<kind>what|why):\s*(?<fact>[\s\S]+)$/iu
+const MARKER = /^(?<kind>business-decision|what|why):\s*(?<fact>[\s\S]+)$/iu
 
 const MIN_FACT = 10
 const MAX_LENGTH = 120
@@ -64,6 +73,7 @@ const DECLARATION_TYPES: ReadonlyArray<string> = [
 
 interface Options {
   readonly jsdoc: "allow" | "report"
+  readonly allowTechnical: boolean
   readonly escapeHatch: boolean
   readonly budget: number
 }
@@ -79,6 +89,7 @@ const readOptions = (context: Context): Options => {
   const budget = given?.["budget"]
   return {
     jsdoc: jsdoc === "allow" ? "allow" : "report",
+    allowTechnical: given?.["allowTechnical"] === true,
     escapeHatch: escapeHatch !== false,
     budget: typeof budget === "number" ? budget : DEFAULT_BUDGET,
   }
@@ -90,7 +101,7 @@ interface Reviewed {
 }
 
 interface Marker extends Reviewed {
-  readonly kind: "what" | "why"
+  readonly kind: "what" | "why" | "business-decision"
   readonly fact: string
 }
 
@@ -102,7 +113,12 @@ const commentBody = (comment: ESTree.Comment): string =>
   ).trim()
 
 const isDirective = (body: string): boolean =>
-  DIRECTIVES.some((prefix) => body.startsWith(prefix))
+  DIRECTIVES.some(
+    (prefix) =>
+      body.startsWith(prefix) &&
+      (body.length === prefix.length ||
+        /[\s:>]/u.test(body.charAt(prefix.length)))
+  )
 
 const isJsdoc = (comment: ESTree.Comment): boolean =>
   comment.type === "Block" && comment.value.startsWith("*")
@@ -122,29 +138,23 @@ const nextTokenStart = (text: string, from: number): number => {
   return index
 }
 
-/**
- * `what:` states a durable fact and spends the file's budget. `why:` explains
- * a decision the code cannot, held to the same one-line shape and never
- * counted. `escapeHatch: false` closes both.
- */
-const markerOf = (
-  reviewed: Reviewed,
-  escapeHatch: boolean
-): Marker | undefined => {
-  if (!escapeHatch) {
+const markerOf = (reviewed: Reviewed, options: Options): Marker | undefined => {
+  if (!options.escapeHatch) {
     return undefined
   }
   const groups = MARKER.exec(reviewed.body)?.groups
-  const kind = groups?.["kind"]
+  const kind = groups?.["kind"]?.toLowerCase()
   const fact = groups?.["fact"]
-  if (kind === undefined || fact === undefined) {
+  if (fact === undefined) {
     return undefined
   }
-  return {
-    ...reviewed,
-    kind: kind.toLowerCase() === "why" ? "why" : "what",
-    fact,
+  if (
+    kind === "business-decision" ||
+    (options.allowTechnical && (kind === "why" || kind === "what"))
+  ) {
+    return { ...reviewed, kind, fact }
   }
+  return undefined
 }
 
 const shapeViolation = (marker: Marker): string | undefined => {
@@ -153,6 +163,13 @@ const shapeViolation = (marker: Marker): string | undefined => {
   }
   if (marker.fact.trim().length < MIN_FACT) {
     return "shortFact"
+  }
+  if (
+    marker.kind === "business-decision" &&
+    (/\b(?:todo|tbd|fixme|xxx)\b/iu.test(marker.fact) ||
+      !/\p{L}/u.test(marker.fact))
+  ) {
+    return "decision"
   }
   return marker.body.length > MAX_LENGTH ? "longMarker" : undefined
 }
@@ -165,7 +182,7 @@ export const noComments: Rule = defineRule({
     type: "suggestion",
     docs: {
       description:
-        'Disallow comments other than a `// why:` line, a `// what:` fact within a per-file budget, and tool directives; JSDoc reports unless `jsdoc` is `"allow"`.',
+        "Disallow prose comments except a single `// business-decision:` line explaining a business rule. Tool directives are allowed.",
     },
     schema: [
       {
@@ -177,18 +194,24 @@ export const noComments: Rule = defineRule({
             description:
               'With `"allow"`, a `/** */` block directly above a declaration is kept; a floating one still reports.',
           },
+          allowTechnical: {
+            type: "boolean",
+            default: false,
+            description:
+              "Also allow `// why:` explanations and `// what:` facts within the configured budget.",
+          },
           escapeHatch: {
             type: "boolean",
             default: true,
             description:
-              "With `false`, only tool directives survive: `// what:`, `// why:` and JSDoc all report, whatever `jsdoc` says.",
+              "Set to `false` to allow only tool directives, regardless of other options.",
           },
           budget: {
             type: "integer",
             minimum: 0,
             default: DEFAULT_BUDGET,
             description:
-              "How many `// what:` lines one file may keep. `// why:` lines never count.",
+              "Maximum number of `// what:` lines per file when `allowTechnical` is enabled.",
           },
         },
         additionalProperties: false,
@@ -196,14 +219,16 @@ export const noComments: Rule = defineRule({
     ],
     messages: {
       refactor:
-        "Make the code say this, then delete the comment: rename, extract a function, add a guard clause or name the steps. A decision the code cannot show goes in one `// why:` line; a fact that outlives the code (a platform bug, an upstream contract, a measured number) in one `// what:` line.",
+        "Remove this comment. For a business decision that the code cannot express, use one `// business-decision:` line explaining the policy.",
+      decision:
+        "Explain the business decision in words, for example `// business-decision: Refunds close after 30 days under the merchant agreement.`",
       refactorClosed:
-        "Make the code say this, then delete the comment: rename, extract a function, add a guard clause or name the steps. This file runs with the comment hatch closed, so only tool directives survive.",
+        "Remove this comment. Only tool directives are allowed in this file.",
       floatingJsdoc:
         "Move this JSDoc directly above the declaration it documents, or delete it once the names say the same.",
       blockMarker:
-        "Rewrite this as a single `// why: …` or `// what: …` line comment; a fact that needs a paragraph belongs in names.",
-      shortFact: `Write the fact after the marker (at least ${MIN_FACT} characters), or delete the comment.`,
+        "Use a single line comment for this marker or remove the comment.",
+      shortFact: `Write the reason after the marker (at least ${MIN_FACT} characters), or delete the comment.`,
       longMarker: `Trim this marker line to ${MAX_LENGTH} characters, moving the rest into names in the code.`,
       stacked:
         "Keep one marker line here and turn what the others explain into names in the code.",
@@ -227,7 +252,7 @@ export const noComments: Rule = defineRule({
     ): void => {
       const { text } = context.sourceCode
       for (const entry of reviewed) {
-        if (markerOf(entry, options.escapeHatch) !== undefined) {
+        if (markerOf(entry, options) !== undefined) {
           continue
         }
         const { comment } = entry
@@ -246,7 +271,7 @@ export const noComments: Rule = defineRule({
       options: Options
     ): ReadonlyArray<Marker> =>
       reviewed.flatMap((entry) => {
-        const marker = markerOf(entry, options.escapeHatch)
+        const marker = markerOf(entry, options)
         if (marker === undefined) {
           return []
         }

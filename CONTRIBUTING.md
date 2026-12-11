@@ -80,7 +80,8 @@ A rule change without a case that fails without it is not done.
 
 ## Comments
 
-The repo lints itself, `@dahaleez/typescript/no-comments` included:
+The shipped presets reserve prose comments for `// business-decision:` lines.
+This repository enables `allowTechnical` and `jsdoc: "allow"` for rule authors.
 
 - JSDoc on a declaration says what a caller needs to know that the name and
   type do not.

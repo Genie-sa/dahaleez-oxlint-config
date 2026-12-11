@@ -13,6 +13,13 @@ const trivial = (hook: string, minWords = 3) => [
 ruleTester("tsx").run("require-effect-reason", requireEffectReason, {
   valid: [
     {
+      code: `${imports}export const useQuote = () => {
+  // business-decision: Merchants require live prices while checkout is open.
+  useEffect(() => subscribeToPrices(), [])
+}
+`,
+    },
+    {
       code: `${imports}export const useWidth = (onResize: () => void) => {
   // why: listens to the window's resize event
   useEffect(() => {

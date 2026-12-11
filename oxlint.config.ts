@@ -11,7 +11,10 @@ export default defineConfig({
       "error",
       { scope: "top-level" },
     ],
-    "@dahaleez/typescript/no-comments": ["error", { jsdoc: "allow" }],
+    "@dahaleez/typescript/no-comments": [
+      "error",
+      { jsdoc: "allow", allowTechnical: true },
+    ],
   },
   overrides: [
     {
