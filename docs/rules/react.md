@@ -20,7 +20,7 @@ In `react()`: always on via `react()`.
 | [`prefer-updater-function`](#dahaleezreactprefer-updater-function) | Require the updater form when the next React state is built from the current state. The state variable is the render's snapshot, stale after an await, in timers and effects, or when two updates run before a re-render. |
 | [`require-effect-cleanup`](#dahaleezreactrequire-effect-cleanup) | Require an effect that adds a listener, subscribes, starts an interval, or opens a `WebSocket`, `EventSource`, `AbortController` or observer to return a cleanup. Without one, every re-run and unmount leaves the previous one running. |
 | [`require-effect-dependencies`](#dahaleezreactrequire-effect-dependencies) | Require a dependency array on `useEffect`, `useLayoutEffect` and `useInsertionEffect`, which otherwise rerun after every render. |
-| [`require-effect-reason`](#dahaleezreactrequire-effect-reason) | Require a `// why:` line directly above every `useEffect`, `useLayoutEffect` and `useInsertionEffect` that names the external system the effect synchronizes with. |
+| [`require-effect-reason`](#dahaleezreactrequire-effect-reason) | Require a `// business-decision:` or `// why:` line directly above every `useEffect`, `useLayoutEffect` and `useInsertionEffect` that names the external system the effect synchronizes with. |
 | [`require-ime-safe-enter-handler`](#dahaleezreactrequire-ime-safe-enter-handler) | Require an `onKeyDown` handler on a text `<input>` or `<textarea>` that acts on Enter to check IME composition first. Enter also confirms Japanese, Chinese and Korean composition, so an unguarded handler submits or clears half-typed text. |
 | [`valid-effect-cleanup`](#dahaleezreactvalid-effect-cleanup) | Require an effect's cleanup to remove each event listener from the same target with the same event type, handler and capture flag. |
 
@@ -286,9 +286,9 @@ Require a dependency array on `useEffect`, `useLayoutEffect` and `useInsertionEf
 
 ## `@dahaleez/react/require-effect-reason`
 
-Require a `// why:` line directly above every `useEffect`, `useLayoutEffect` and `useInsertionEffect` that names the external system the effect synchronizes with.
+Require a `// business-decision:` or `// why:` line directly above every `useEffect`, `useLayoutEffect` and `useInsertionEffect` that names the external system the effect synchronizes with.
 
-- **Default:** on
+- **Default:** off (opt in)
 - **Type information:** not needed
 - **Fix:** —
 

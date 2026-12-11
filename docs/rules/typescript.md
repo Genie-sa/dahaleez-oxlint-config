@@ -14,7 +14,7 @@ In `typescript()`: always on, in every entry.
 | [`no-array-method-this-argument`](#dahaleeztypescriptno-array-method-this-argument) | Disallow the `thisArg` argument of array callback methods; Effect's data-first helpers, whose second argument is the callback, are allowed. |
 | [`no-array-sort`](#dahaleeztypescriptno-array-sort) | Disallow `Array#sort`, which reorders in place; Effect's `Array.sort` and, with types, non-array receivers are allowed. |
 | [`no-chained-type-assertions`](#dahaleeztypescriptno-chained-type-assertions) | Disallow chained type assertions (`x as unknown as T`), which discard the value's type and invent a new one. |
-| [`no-comments`](#dahaleeztypescriptno-comments) | Disallow comments other than a `// why:` line, a `// what:` fact within a per-file budget, and tool directives; JSDoc reports unless `jsdoc` is `"allow"`. |
+| [`no-comments`](#dahaleeztypescriptno-comments) | Disallow prose comments except a single `// business-decision:` line explaining a business rule. Tool directives are allowed. |
 | [`no-conditional-empty-object-spread`](#dahaleeztypescriptno-conditional-empty-object-spread) | Disallow spreading a conditional with an empty-object branch (`...(c ? {} : { a })`) to omit a field. |
 | [`no-focused-tests`](#dahaleeztypescriptno-focused-tests) | Disallow focused tests (`.only`, `fit`, `fdescribe`) in any test runner, which silently skip the rest of the suite. |
 | [`no-insecure-random-id`](#dahaleeztypescriptno-insecure-random-id) | Disallow `Math.random()` for identifiers, tokens and secrets: a value named like one, or the `Math.random().toString(36)` recipe. |
@@ -121,7 +121,7 @@ Disallow chained type assertions (`x as unknown as T`), which discard the value'
 
 ## `@dahaleez/typescript/no-comments`
 
-Disallow comments other than a `// why:` line, a `// what:` fact within a per-file budget, and tool directives; JSDoc reports unless `jsdoc` is `"allow"`.
+Disallow prose comments except a single `// business-decision:` line explaining a business rule. Tool directives are allowed.
 
 - **Default:** on
 - **Type information:** not needed
@@ -142,16 +142,21 @@ Options schema:
         "default": "report",
         "description": "With `\"allow\"`, a `/** */` block directly above a declaration is kept; a floating one still reports."
       },
+      "allowTechnical": {
+        "type": "boolean",
+        "default": false,
+        "description": "Also allow `// why:` explanations and `// what:` facts within the configured budget."
+      },
       "escapeHatch": {
         "type": "boolean",
         "default": true,
-        "description": "With `false`, only tool directives survive: `// what:`, `// why:` and JSDoc all report, whatever `jsdoc` says."
+        "description": "Set to `false` to allow only tool directives, regardless of other options."
       },
       "budget": {
         "type": "integer",
         "minimum": 0,
         "default": 2,
-        "description": "How many `// what:` lines one file may keep. `// why:` lines never count."
+        "description": "Maximum number of `// what:` lines per file when `allowTechnical` is enabled."
       }
     },
     "additionalProperties": false

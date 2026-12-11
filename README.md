@@ -64,14 +64,32 @@ Effect.
 
 ## Rules
 
-- 410 rules with `typescript()`, 549 with `react()` and 471 with `effect()`,
-  counted with every library module on. 129 of them are custom rules.
+- 410 rules with `typescript()`, 548 with `react()` and 471 with `effect()`,
+  counted with every library module on. 128 of them are custom rules.
 - The lint run also reports TypeScript compiler errors.
 - Each entry turns off a few rules in test files, config files, `.d.ts`
   files and JavaScript files, where those rules do not fit.
 
 The full list, with what each rule reports, is in
 [docs/README.md](docs/README.md).
+
+## Comments
+
+All presets reject prose comments by default except a single line explaining
+a business decision the code cannot convey.
+
+```ts
+// business-decision: Merchant contracts cap refunds at 30 days.
+export const refundWindowDays = 30
+```
+
+Use at least 10 characters after the marker and keep the comment body within
+120 characters. The rule checks the format. Reviewers assess the rationale.
+Tool directives still work. Give lint suppressions an inline reason.
+
+To keep the previous `// why:` and `// what:` style, set
+`@dahaleez/typescript/no-comments` to `["error", { allowTechnical: true }]`.
+The React rule `@dahaleez/react/require-effect-reason` is now opt-in.
 
 ## Library modules
 

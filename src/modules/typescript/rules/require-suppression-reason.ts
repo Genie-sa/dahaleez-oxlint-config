@@ -164,7 +164,7 @@ export const requireSuppressionReason: Rule = defineRule({
       missingTarget:
         "Name the rules `{{directive}}` disables: `{{directive}} {{example}} -- <reason>`. A blanket suppression hides every future finding on the code it covers.",
       missingReason:
-        "Give `{{directive}}` a reason of at least {{minLength}} characters, after ` -- ` or in a `// why:` line directly above a `-next-line` directive, that says why the check does not apply here, so a reader can tell when the suppression can go.",
+        "Explain why `{{directive}}` is needed in at least {{minLength}} non-space characters after ` -- ` on the directive itself.",
       effectPrefix:
         "Write the bare rule name `{{bare}}`: `@effect-diagnostics` ignores `{{target}}`, since the Effect language service does not accept the `effect/` prefix.",
     },

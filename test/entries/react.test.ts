@@ -35,7 +35,6 @@ export const Badge = ({ label }: BadgeProps) => <span>{label}</span>
   "src/title.tsx": `import { useEffect } from "react"
 
 export const Title = ({ text }: { readonly text: string }) => {
-  // why: the document title lives outside React.
   useEffect(() => {
     document.title = text
   })
@@ -72,7 +71,6 @@ export const SaveTransition = () => (
 
 export const Layout = () => {
   const [mounted, setMounted] = useState(false)
-  // why: show the content once the browser has laid it out.
   useLayoutEffect(() => {
     setMounted(true)
   }, [])
@@ -83,7 +81,6 @@ export const Layout = () => {
   "src/resize.ts": `import { useEffect } from "react"
 
 export const useResize = (onResize: () => void): void => {
-  // why: Synchronize with the browser viewport.
   useEffect(() => {
     window.addEventListener("resize", onResize)
 
@@ -94,7 +91,6 @@ export const useResize = (onResize: () => void): void => {
   "src/frame.ts": `import { useEffect } from "react"
 
 export const useFrame = (render: FrameRequestCallback): void => {
-  // why: Synchronize with the browser paint cycle.
   useEffect(() => {
     requestAnimationFrame(render)
   }, [render])
@@ -114,7 +110,6 @@ describe("react()", () => {
     expect(findingsOf(diagnostics)).toStrictEqual([
       "src/frame.ts @dahaleez/react(no-uncancelled-animation-frame)",
       "src/greeting.tsx @dahaleez/react(no-manual-memo)",
-      "src/greeting.tsx @dahaleez/react(require-effect-reason)",
       "src/greeting.tsx @dahaleez/use-effect(no-derived-state)",
       "src/greeting.tsx react(jsx-key)",
       "src/greeting.tsx react(set-state-in-effect)",

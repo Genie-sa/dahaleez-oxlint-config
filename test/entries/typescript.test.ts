@@ -17,6 +17,15 @@ export default defineConfig({ extends: [typescript()], env: typescript().env })
  * nothing.
  */
 const FILES = {
+  "src/refund.ts": `// business-decision: Merchant contracts cap refunds at 30 days.
+export const refundDays = 30
+`,
+  "src/technical.ts": `// why: Avoid recalculating this constant.
+export const total = 42
+`,
+  "src/fact.ts": `// what: The API expects a number here.
+export const count = 10
+`,
   "src/clean.ts": `export interface User {
   readonly id: string
   readonly name: string
@@ -159,6 +168,7 @@ describe("typescript()", () => {
       "src/compile.ts typescript(TS2322)",
       "src/console.ts eslint(no-console)",
       "src/executor.ts eslint(no-promise-executor-return)",
+      "src/fact.ts @dahaleez/typescript(no-comments)",
       "src/floating.ts typescript(no-floating-promises)",
       "src/focused.test.ts @dahaleez/typescript(no-focused-tests)",
       "src/globals.js eslint(no-undef)",
@@ -174,6 +184,7 @@ describe("typescript()", () => {
       "src/spread.ts @dahaleez/typescript(no-conditional-empty-object-spread)",
       "src/switch.ts typescript(switch-exhaustiveness-check)",
       "src/switch.ts typescript(switch-exhaustiveness-check)",
+      "src/technical.ts @dahaleez/typescript(no-comments)",
       "src/throw.js typescript(only-throw-error)",
       "src/throw.ts typescript(only-throw-error)",
       "src/type-import.ts import(consistent-type-specifier-style)",

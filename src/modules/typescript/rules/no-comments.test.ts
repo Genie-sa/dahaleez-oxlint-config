@@ -13,6 +13,14 @@ const why = "// why: rendered per list row, so the compiler cannot hoist it"
 ruleTester("tsx").run("no-comments", noComments, {
   valid: [
     {
+      name: "a business policy that explains a limit",
+      code: "// business-decision: Merchant contracts cap refunds at 30 days.\nexport const refundDays = 30",
+    },
+    {
+      name: "a business decision in Arabic",
+      code: "// business-decision: تنتهي مهلة الاسترجاع بعد ثلاثين يوماً حسب العقد\nexport const refundDays = 30",
+    },
+    {
       name: "a file with no comments",
       code: "export const Counter = () => <button>{1}</button>\n",
     },
@@ -46,32 +54,37 @@ ruleTester("tsx").run("no-comments", noComments, {
     },
     {
       name: "a fact of exactly the minimum length",
+      options: [{ allowTechnical: true }],
       code: "// what: iOS 17 bug\nexport const inset = 1\n",
     },
     {
       name: "a marker of exactly the maximum length",
+      options: [{ allowTechnical: true }],
       code: `${markerOfBodyLength(120)}\nexport const inset = 1\n`,
     },
     {
       name: "markers match case-insensitively",
+      options: [{ allowTechnical: true }],
       code: "// WHAT: Android 14 rejects a zero-length payload here\nexport const payload = [0]\n// WHY: rendered per list row, so it cannot be hoisted\nexport const row = 1\n",
     },
     {
       name: "two separated facts sit on the default budget",
+      options: [{ allowTechnical: true }],
       code: `${fact}\nexport const payload = [0]\n\n${otherFact}\nexport const retry = 30\n`,
     },
     {
       name: "three facts under a raised budget",
-      options: [{ budget: 3 }],
+      options: [{ allowTechnical: true, budget: 3 }],
       code: `${fact}\nexport const a = 1\n\n${otherFact}\nexport const b = 2\n\n${thirdFact}\nexport const c = 3\n`,
     },
     {
       name: "why: lines never count against the budget",
-      options: [{ budget: 0 }],
+      options: [{ allowTechnical: true, budget: 0 }],
       code: `${why}\nexport const A = 1\n\n${why}\nexport const B = 2\n\n${why}\nexport const C = 3\n`,
     },
     {
       name: "a why: line above a directive is not stacked on it",
+      options: [{ allowTechnical: true }],
       code: `${why}\n// oxlint-disable-next-line no-console -- printing is the product\nconsole.log(1)\n`,
     },
     {
@@ -128,6 +141,46 @@ export const handlers = {
     },
   ].map((test) => ({ ...test, filename })),
   invalid: [
+    ...[
+      why,
+      fact,
+      "// @typescript is a language",
+      "// oxlint-disabled for now",
+    ].map((comment) => ({
+      code: `${comment}\nexport const limit = 30`,
+      errors: [{ messageId: "refactor" }],
+    })),
+    {
+      name: "a block decision",
+      code: "/* business-decision: Merchant contracts cap refunds at 30 days. */",
+      errors: [{ messageId: "blockMarker" }],
+    },
+    {
+      name: "an empty decision",
+      code: "// business-decision:",
+      errors: [{ messageId: "refactor" }],
+    },
+    {
+      name: "a short decision",
+      code: "// business-decision: policy",
+      errors: [{ messageId: "shortFact" }],
+    },
+    {
+      name: "a placeholder decision",
+      code: "// business-decision: TBD after review",
+      errors: [{ messageId: "decision" }],
+    },
+    {
+      name: "stacked decisions",
+      code: "// business-decision: Trial accounts expire after 15 days.\n// business-decision: Extensions require approval.",
+      errors: [{ messageId: "stacked" }],
+    },
+    {
+      name: "closed mode rejects business decisions",
+      options: [{ escapeHatch: false }],
+      code: "// business-decision: Merchant contracts cap refunds at 30 days.",
+      errors: [{ messageId: "refactorClosed" }],
+    },
     {
       name: "a line comment narrating the code",
       code: "export const total = (items: number[]) => {\n  // add up every line item\n  return items.length\n}\n",
@@ -196,42 +249,49 @@ export const handlers = {
     ].map((code) => ({ code, errors: [{ messageId: "refactor" }] })),
     {
       name: "a fact one character under the minimum",
+      options: [{ allowTechnical: true }],
       code: "// what: iOS17 bug\nexport const inset = 1\n",
       errors: [{ messageId: "shortFact" }],
     },
     {
       name: "a short why: line",
+      options: [{ allowTechnical: true }],
       code: "// why: short\nexport const row = 1\n",
       errors: [{ messageId: "shortFact" }],
     },
     {
       name: "a marker one character over the maximum",
+      options: [{ allowTechnical: true }],
       code: `${markerOfBodyLength(121)}\nexport const inset = 1\n`,
       errors: [{ messageId: "longMarker" }],
     },
     {
       name: "a marker in a block comment",
+      options: [{ allowTechnical: true }],
       code: "/* why: rendered per list row, so the compiler cannot hoist it */\nexport const row = 1\n",
       errors: [{ messageId: "blockMarker" }],
     },
     {
       name: "a marker in a JSDoc block, even with jsdoc allowed",
-      options: [{ jsdoc: "allow" }],
+      options: [{ allowTechnical: true, jsdoc: "allow" }],
       code: `/**\n * ${fact.slice(3)}\n */\nexport const payload = [0]\n`,
       errors: [{ messageId: "blockMarker" }],
     },
     {
       name: "stacked markers report all but the first",
+      options: [{ allowTechnical: true }],
       code: `${fact}\n${why}\nexport const payload = [0]\n`,
       errors: [{ messageId: "stacked", line: 2 }],
     },
     {
       name: "a marker under a trailing marker is stacked",
+      options: [{ allowTechnical: true }],
       code: `export const payload = [0] ${fact}\n${otherFact}\nexport const retry = 30\n`,
       errors: [{ messageId: "stacked", line: 2 }],
     },
     {
       name: "three stacked facts report twice for stacking and once for the budget",
+      options: [{ allowTechnical: true }],
       code: `${fact}\n${otherFact}\n${thirdFact}\nexport const payload = [0]\n`,
       errors: [
         { messageId: "stacked", line: 2 },
@@ -241,6 +301,7 @@ export const handlers = {
     },
     {
       name: "the fact past the budget reports once",
+      options: [{ allowTechnical: true }],
       code: `${fact}\nexport const a = 1\n\n${otherFact}\nexport const b = 2\n\n${thirdFact}\nexport const c = 3\n\n${fact}\nexport const d = 4\n`,
       errors: [
         { messageId: "overBudget", line: 7, data: { budget: 2, count: 4 } },
@@ -248,12 +309,13 @@ export const handlers = {
     },
     {
       name: "a malformed fact never counts against the budget",
+      options: [{ allowTechnical: true }],
       code: `// what: short\nexport const a = 1\n\n${otherFact}\nexport const b = 2\n\n${thirdFact}\nexport const c = 3\n`,
       errors: [{ messageId: "shortFact", line: 1 }],
     },
     {
       name: "budget zero rejects the first fact",
-      options: [{ budget: 0 }],
+      options: [{ allowTechnical: true, budget: 0 }],
       code: `${fact}\nexport const payload = [0]\n`,
       errors: [{ messageId: "overBudget", data: { budget: 0, count: 1 } }],
     },

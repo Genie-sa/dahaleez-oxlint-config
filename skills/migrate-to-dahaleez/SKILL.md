@@ -103,13 +103,16 @@ Take the rules in `BASELINE_OFF` from fewest findings to most. For each one:
 
 When a rule genuinely does not fit the project, keep it off on purpose instead.
 Move it to the project's `rules`, or to an `overrides` entry scoped to the files
-that need it, with a `// why:` line stating the reason. A single legitimate
+that need it. Record the reason in the pull request. A single legitimate
 exception takes an inline `// oxlint-disable-next-line <rule> -- <reason>` at
-that line; the reason needs at least 12 characters besides spaces.
+that line. The reason needs at least 12 characters besides spaces.
 
-Done when `BASELINE_OFF` is gone from the config, `typeCheck` is back on (or
-kept off with a `// why:` reason), and every rule still off has a `// why:`
-reason beside it.
+Keep prose comments only for business decisions. Use a single
+`// business-decision:` line when a policy needs explanation. Remove technical
+narration instead of relabeling it.
+
+Done when `BASELINE_OFF` is gone and `typeCheck` is back on. Explain any
+exceptions in the pull request.
 
 ## 5. Review
 

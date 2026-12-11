@@ -4,7 +4,7 @@ import type { ESTree, Rule } from "@oxlint/plugins"
 import { calledHook, EFFECT_HOOKS } from "../internal/react-imports.ts"
 
 const DEFAULT_MIN_WORDS = 3
-const WHY = /^\s*why:(.*)$/su
+const REASON = /^\s*(?:why|business-decision):(.*)$/isu
 const TOOL_DIRECTIVE = /^\s*(?:oxlint|eslint)-/u
 const PLACEHOLDER = /\b(?:todo|tbd|fixme|xxx)\b/iu
 
@@ -42,9 +42,9 @@ const commentsAbove = (
   return run
 }
 
-/** The text after `why:`, continued on the comment lines below it up to a tool directive. */
+/** The text after a reason marker, continued on the comment lines below it up to a tool directive. */
 const reasonOf = (run: ReadonlyArray<ESTree.Comment>): string | undefined => {
-  const start = run.findIndex((comment) => WHY.test(comment.value))
+  const start = run.findIndex((comment) => REASON.test(comment.value))
   if (start === -1) {
     return undefined
   }
@@ -54,7 +54,7 @@ const reasonOf = (run: ReadonlyArray<ESTree.Comment>): string | undefined => {
       break
     }
     parts.push(
-      index === 0 ? (WHY.exec(comment.value)?.[1] ?? "") : comment.value
+      index === 0 ? (REASON.exec(comment.value)?.[1] ?? "") : comment.value
     )
   }
   return parts.join(" ").trim()
@@ -68,7 +68,7 @@ export const requireEffectReason: Rule = defineRule({
     type: "problem",
     docs: {
       description:
-        "Require a `// why:` line directly above every `useEffect`, `useLayoutEffect` and `useInsertionEffect` that names the external system the effect synchronizes with.",
+        "Require a `// business-decision:` or `// why:` line directly above every `useEffect`, `useLayoutEffect` and `useInsertionEffect` that names the external system the effect synchronizes with.",
     },
     schema: [
       {
@@ -86,9 +86,9 @@ export const requireEffectReason: Rule = defineRule({
     ],
     messages: {
       missingReason:
-        "Write a `// why:` line directly above this `{{hook}}` that names the external system it synchronizes with: a browser API, a subscription, a non-React widget. An effect with nothing external to name belongs in render or in an event handler.",
+        "Explain the business decision behind this `{{hook}}` above it. For technical `// why:` explanations, enable `allowTechnical` in `no-comments`.",
       trivialReason:
-        "Say in at least {{minWords}} words which external system this `{{hook}}` synchronizes with: `// why: keeps the map widget's zoom in sync with the URL`.",
+        "Say in at least {{minWords}} words which external system this `{{hook}}` synchronizes with.",
     },
   },
   createOnce(context) {
