@@ -59,6 +59,7 @@ export const reactManifest: ModuleManifest<
   | "no-fetch-in-effect"
   | "no-manual-memo"
   | "no-svg-without-title"
+  | "no-uncancelled-animation-frame"
   | "no-unlabeled-icon-button"
   | "no-use-no-memo"
   | "prefer-design-system"
@@ -67,6 +68,7 @@ export const reactManifest: ModuleManifest<
   | "require-effect-dependencies"
   | "require-effect-reason"
   | "require-ime-safe-enter-handler"
+  | "valid-effect-cleanup"
 > = defineManifest({
   name: "@dahaleez/react",
   plugin: new URL("./plugin.js", import.meta.url).href,
@@ -82,6 +84,7 @@ export const reactManifest: ModuleManifest<
     "no-fetch-in-effect": {},
     "no-manual-memo": {},
     "no-svg-without-title": {},
+    "no-uncancelled-animation-frame": {},
     "no-unlabeled-icon-button": {},
     "no-use-no-memo": {},
     "prefer-design-system": { defaultOff: true },
@@ -90,5 +93,6 @@ export const reactManifest: ModuleManifest<
     "require-effect-dependencies": {},
     "require-effect-reason": {},
     "require-ime-safe-enter-handler": {},
+    "valid-effect-cleanup": {},
   },
 })

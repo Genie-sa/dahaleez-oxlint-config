@@ -108,6 +108,7 @@ export const one: Effect.Effect<number> = Effect.succeed(1)
 
 export const load = async (): Promise<number> => {
   const value = await Promise.resolve(1)
+
   return value
 }
 `,
@@ -135,5 +136,5 @@ describe("effect()", () => {
       "src/user.ts @dahaleez/effect(effect-import-style)",
       "src/user.ts @dahaleez/effect(no-effect-ordie)",
     ])
-  }, 60_000)
+  })
 })

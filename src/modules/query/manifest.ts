@@ -9,8 +9,10 @@ export const queryManifest: ModuleManifest<
   | "no-fetch-in-query-fn"
   | "no-inline-keys"
   | "no-overridden-callbacks"
+  | "no-rest-destructuring"
   | "optimistic-update-complete"
   | "require-destructured-hooks"
+  | "stable-query-client"
 > = defineManifest({
   name: "@dahaleez/query",
   plugin: new URL("./plugin.js", import.meta.url).href,
@@ -25,7 +27,9 @@ export const queryManifest: ModuleManifest<
     "no-fetch-in-query-fn": {},
     "no-inline-keys": {},
     "no-overridden-callbacks": {},
+    "no-rest-destructuring": {},
     "optimistic-update-complete": {},
     "require-destructured-hooks": {},
+    "stable-query-client": {},
   },
 })

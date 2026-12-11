@@ -13,8 +13,10 @@ In `react()`: auto-enabled when `@tanstack/react-query` is a dependency. Force i
 | [`no-fetch-in-query-fn`](#dahaleezqueryno-fetch-in-query-fn) | Disallow calling the global `fetch` inside a `queryFn` or `mutationFn`, in favor of a typed request function. |
 | [`no-inline-keys`](#dahaleezqueryno-inline-keys) | Disallow a query key written as an array literal where a query is read, written or invalidated, instead of coming from a key factory or `queryOptions`. |
 | [`no-overridden-callbacks`](#dahaleezqueryno-overridden-callbacks) | Disallow a spread after `onMutate`, `onSuccess`, `onError`, `onSettled`, `mutationFn`, `queryFn` or `queryKey` in query or mutation options, where it silently replaces them. |
+| [`no-rest-destructuring`](#dahaleezqueryno-rest-destructuring) | Disallow object rest destructuring of tracked TanStack Query results. |
 | [`optimistic-update-complete`](#dahaleezqueryoptimistic-update-complete) | Require a mutation whose `onMutate` writes the query cache to await `cancelQueries` before the write, return a snapshot, and roll back in `onError`. |
 | [`require-destructured-hooks`](#dahaleezqueryrequire-destructured-hooks) | Require destructuring the result of a TanStack Query hook at the call site: `useQuery`, `useMutation` and their suspense and infinite forms, and with type information any hook returning one of their result types. |
+| [`stable-query-client`](#dahaleezquerystable-query-client) | Disallow creating a new `QueryClient` on each render of a React component or hook. |
 
 ## `@dahaleez/query/exhaustive-key`
 
@@ -72,6 +74,14 @@ Disallow a spread after `onMutate`, `onSuccess`, `onError`, `onSettled`, `mutati
 - **Type information:** not needed
 - **Fix:** —
 
+## `@dahaleez/query/no-rest-destructuring`
+
+Disallow object rest destructuring of tracked TanStack Query results.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
 ## `@dahaleez/query/optimistic-update-complete`
 
 Require a mutation whose `onMutate` writes the query cache to await `cancelQueries` before the write, return a snapshot, and roll back in `onError`.
@@ -108,3 +118,11 @@ Options schema:
   }
 ]
 ```
+
+## `@dahaleez/query/stable-query-client`
+
+Disallow creating a new `QueryClient` on each render of a React component or hook.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —

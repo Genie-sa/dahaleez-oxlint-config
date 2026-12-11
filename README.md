@@ -64,8 +64,8 @@ Effect.
 
 ## Rules
 
-- 407 rules with `typescript()`, 541 with `react()` and 468 with `effect()`,
-  counted with every library module on. 121 of them are custom rules.
+- 410 rules with `typescript()`, 549 with `react()` and 471 with `effect()`,
+  counted with every library module on. 129 of them are custom rules.
 - The lint run also reports TypeScript compiler errors.
 - Each entry turns off a few rules in test files, config files, `.d.ts`
   files and JavaScript files, where those rules do not fit.
@@ -127,10 +127,19 @@ export default defineConfig({
   extends: [typescript()],
   env: typescript().env,
   rules: {
-    "eslint/max-lines": ["error", { max: 300 }],
+    "@dahaleez/typescript/no-module-mocking": "error",
+    "@dahaleez/typescript/require-readable-spacing": ["error", { scope: "top-level" }],
   },
 })
 ```
+
+The example opts into banning whole-module mocks and limits blank-line
+checks to the module body. By default, spacing checks also run inside blocks.
+Run `oxlint --fix` to insert missing blank lines.
+
+With Vitest enabled, `@dahaleez/vitest/no-flake-masking` flags positive retry
+counts and test or hook timeouts above 10,000 ms. To change the limit, set
+the rule to `["error", { maxTimeoutMs: 5000 }]`.
 
 To change a rule for some files only, add an `overrides` entry. For example,
 `no-console` applies everywhere, so allow it in scripts:

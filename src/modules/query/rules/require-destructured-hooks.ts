@@ -4,13 +4,10 @@ import type { ESTree, Rule } from "@oxlint/plugins"
 import { calleeName, isHookName, unwrapExpression } from "../../../lib/ast.ts"
 import { stringListOption } from "../../../lib/options.ts"
 import { tsrsServices } from "../../../lib/tsrs.ts"
-import { tanstackExport } from "../internal/tanstack.ts"
+import { tanstackExport, TRACKED_QUERY_HOOKS } from "../internal/tanstack.ts"
 
 const RESULT_HOOKS: ReadonlySet<string> = new Set([
-  "useQuery",
-  "useSuspenseQuery",
-  "useInfiniteQuery",
-  "useSuspenseInfiniteQuery",
+  ...TRACKED_QUERY_HOOKS,
   "useMutation",
 ])
 

@@ -75,6 +75,11 @@ ruleTester("ts").run("no-fixed-wait-in-tests", noFixedWaitInTests, {
       errors: [wait("a sleep helper")],
     },
     {
+      name: "global suite",
+      code: 'suite("x", async () => { await new Promise(r => setTimeout(r, 50)) })',
+      errors: [wait("a Promise settled by setTimeout")],
+    },
+    {
       name: "aliased vitest import",
       code: 'import { test as spec } from "@effect/vitest"\nspec("x", async () => { await new Promise((done) => setTimeout(done, 1)) })',
       errors: [wait("a Promise settled by setTimeout")],

@@ -2,7 +2,6 @@ import { defineRule } from "@oxlint/plugins"
 import type { Context, ESTree, Rule } from "@oxlint/plugins"
 
 import {
-  ancestors,
   isFunctionNode,
   memberPropertyName,
   unwrapExpression,
@@ -11,7 +10,7 @@ import type { FunctionNode } from "../../../lib/ast.ts"
 import { effectRef } from "../../../lib/effect-imports.ts"
 import { importedMember } from "../../../lib/imports.ts"
 import { constInitializer, isGlobalNamed } from "../../../lib/scope.ts"
-import { importsVitest } from "../internal/test-files.ts"
+import { importsVitest, isInsideGlobalTest } from "../internal/test-files.ts"
 
 const TIMER_PROMISES: ReadonlySet<string> = new Set([
   "timers/promises",
@@ -25,7 +24,6 @@ const SLEEP_NAMES: ReadonlySet<string> = new Set([
   "pause",
   "timeout",
 ])
-const TEST_GLOBALS: ReadonlyArray<string> = ["describe", "it", "test"]
 const WAIT_WORDS = /setTimeout|sleep|delay|wait|pause|timeout/iu
 
 /** `setTimeout`, `globalThis.setTimeout`, or `setTimeout` from `node:timers`. */
@@ -120,25 +118,6 @@ const isTimerPromisesSleep = (
   call: ESTree.CallExpression
 ): boolean =>
   importedMember(context, call.callee, TIMER_PROMISES) === "setTimeout"
-
-/** Inside a `describe`/`it`/`test` callback under vitest's globals mode, where nothing is imported. */
-const isInsideGlobalTest = (context: Context, node: ESTree.Node): boolean => {
-  for (const ancestor of ancestors(node)) {
-    if (ancestor.type !== "CallExpression") {
-      continue
-    }
-    let root: ESTree.Node = unwrapExpression(ancestor.callee)
-    while (root.type === "MemberExpression" || root.type === "CallExpression") {
-      root = unwrapExpression(
-        root.type === "MemberExpression" ? root.object : root.callee
-      )
-    }
-    if (TEST_GLOBALS.some((name) => isGlobalNamed(context, root, name))) {
-      return true
-    }
-  }
-  return false
-}
 
 export const noFixedWaitInTests: Rule = defineRule({
   meta: {

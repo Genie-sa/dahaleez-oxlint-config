@@ -23,6 +23,7 @@ In `typescript()`: always on, in every entry.
 | [`no-known-value-widening`](#dahaleeztypescriptno-known-value-widening) | Disallow an explicit `unknown`, `object`, `{}`, open dictionary, anonymous object or generic container type on a binding, property, return, assertion or type-guard argument whose value is already known, which throws that type away. |
 | [`no-lint-evasion`](#dahaleeztypescriptno-lint-evasion) | Disallow spelling `undefined`, `null` or `unknown` through Effect APIs (`Option.getOrUndefined(Option.none())`, `typeof Schema.Unknown.Type`) to slip past the rules that forbid them. |
 | [`no-locale-compare`](#dahaleeztypescriptno-locale-compare) | Disallow `localeCompare`, which orders by the host's locale and ICU data, so the same input sorts differently on another machine. |
+| [`no-module-mocking`](#dahaleeztypescriptno-module-mocking) | Disallow replacing entire modules through Vitest, Jest, Bun or Node test APIs. Individual spies and function doubles are allowed. |
 | [`no-object-parameters`](#dahaleeztypescriptno-object-parameters) | Disallow a parameter typed `object`, or a union or alias holding it, in any signature: functions, methods, type guards, callback and constructor types alike. |
 | [`no-reduce-accumulator-copy`](#dahaleeztypescriptno-reduce-accumulator-copy) | Disallow copying a reducer's accumulator with `Object.assign`, `Array.from` or an array copy method on every step. |
 | [`no-reflect-apply`](#dahaleeztypescriptno-reflect-apply) | Disallow `Reflect.apply`, which calls a function outside its typed signature. |
@@ -36,6 +37,7 @@ In `typescript()`: always on, in every entry.
 | [`no-unsafe-dictionary-type`](#dahaleeztypescriptno-unsafe-dictionary-type) | Disallow dictionaries of `unknown`, `any`, `object` or `{}`, whatever their keys: `Record<K, unknown>`, `{ [key: string]: any }`, mapped types, and generic aliases instantiated into one. Generic constraints are allowed. |
 | [`no-useless-template-literal`](#dahaleeztypescriptno-useless-template-literal) | Disallow an untagged template literal with no interpolation whose text a plain string holds as written. |
 | [`no-widen-then-assert`](#dahaleeztypescriptno-widen-then-assert) | Disallow widening a known value to `unknown`, `object` or an open record in a `const`, then asserting that binding back to a narrower type. |
+| [`require-readable-spacing`](#dahaleeztypescriptrequire-readable-spacing) | Require a blank line after imports, around top-level definitions and control flow, and before a return or throw that follows other statements. |
 | [`require-suppression-reason`](#dahaleeztypescriptrequire-suppression-reason) | Require every `oxlint-disable*` and `eslint-disable*` directive to name its rules and give a `-- reason`, and every `@ts-expect-error` to carry a description. |
 | [`typed-uninitialized-let`](#dahaleeztypescripttyped-uninitialized-let) | Require a type annotation on a `let` declared without an initializer, which TypeScript otherwise types from every later assignment. |
 
@@ -240,6 +242,14 @@ Disallow `localeCompare`, which orders by the host's locale and ICU data, so the
 - **Type information:** not needed
 - **Fix:** —
 
+## `@dahaleez/typescript/no-module-mocking`
+
+Disallow replacing entire modules through Vitest, Jest, Bun or Node test APIs. Individual spies and function doubles are allowed.
+
+- **Default:** off (opt in)
+- **Type information:** not needed
+- **Fix:** —
+
 ## `@dahaleez/typescript/no-object-parameters`
 
 Disallow a parameter typed `object`, or a union or alias holding it, in any signature: functions, methods, type guards, callback and constructor types alike.
@@ -347,6 +357,36 @@ Disallow widening a known value to `unknown`, `object` or an open record in a `c
 - **Default:** on
 - **Type information:** not needed
 - **Fix:** —
+
+## `@dahaleez/typescript/require-readable-spacing`
+
+Require a blank line after imports, around top-level definitions and control flow, and before a return or throw that follows other statements.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** autofix
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "properties": {
+      "scope": {
+        "type": "string",
+        "enum": [
+          "all",
+          "top-level"
+        ],
+        "default": "all",
+        "description": "Check nested statement blocks too, or only the module body."
+      }
+    },
+    "additionalProperties": false
+  }
+]
+```
 
 ## `@dahaleez/typescript/require-suppression-reason`
 

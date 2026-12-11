@@ -2,7 +2,10 @@ import { defineManifest } from "../../lib/compose.ts"
 import type { ModuleManifest } from "../../lib/types.ts"
 
 export const vitestManifest: ModuleManifest<
-  "no-fixed-wait-in-tests" | "no-test-exports"
+  | "no-fixed-wait-in-tests"
+  | "no-flake-masking"
+  | "no-test-exports"
+  | "no-unsignaled-poll"
 > = defineManifest({
   name: "@dahaleez/vitest",
   plugin: new URL("./plugin.js", import.meta.url).href,
@@ -11,7 +14,9 @@ export const vitestManifest: ModuleManifest<
   enabledWhen: "auto-enabled when `vitest` is a dependency",
   rules: {
     "no-fixed-wait-in-tests": {},
+    "no-flake-masking": {},
     "no-test-exports": {},
+    "no-unsignaled-poll": {},
   },
   builtinPlugins: ["vitest"],
   builtinRules: {

@@ -24,6 +24,7 @@ const LINKED_PACKAGES: ReadonlyArray<string> = [
   "tsrs",
   "effect",
   "react",
+  "vitest",
   "@types",
 ]
 
