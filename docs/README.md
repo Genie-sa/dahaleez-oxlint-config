@@ -10,7 +10,7 @@
 | [`@dahaleez/query`](rules/query.md) | `react()` | auto-enabled when `@tanstack/react-query` is a dependency | 9 |
 | [`@dahaleez/tailwind`](rules/tailwind.md) | `react()` | auto-enabled when `tailwindcss` is a dependency | 2 |
 | [`@dahaleez/i18n`](rules/i18n.md) | `react()` | auto-enabled when an i18n library (i18next, Lingui, react-intl, use-intl, next-intl, Paraglide) is a dependency | 3 |
-| [`@dahaleez/effect`](rules/effect.md) | `effect()` | always on via `effect()` | 57 |
+| [`@dahaleez/effect`](rules/effect.md) | `effect()` | always on via `effect()` | 62 |
 | [`@dahaleez/use-effect`](rules/use-effect.md) | `react()` | always on via `react()` | vendored |
 
 Native rules per entry:

@@ -1,6 +1,6 @@
 import type { Context, ESTree } from "@oxlint/plugins"
 
-import { isGlobalTypeAt } from "./type-syntax.ts"
+import { isGlobalTypeAt } from "../../../lib/type-syntax.ts"
 
 /** How a binding erased its type: to `unknown`/`any`, to `object`, or to an open record of unknowns. */
 export type BroadKind = "top" | "object" | "record"

@@ -26,6 +26,7 @@ import { noForkDetach } from "./rules/no-fork-detach.ts"
 import { noHandRolledRetryLoop } from "./rules/no-hand-rolled-retry-loop.ts"
 import { noHandRolledTypeGuards } from "./rules/no-hand-rolled-type-guards.ts"
 import { noInlineSchemaCompile } from "./rules/no-inline-schema-compile.ts"
+import { noInlineYield } from "./rules/no-inline-yield.ts"
 import { noLayerFresh } from "./rules/no-layer-fresh.ts"
 import { noLegacyApi } from "./rules/no-legacy-api.ts"
 import { noManagedRuntimePerCall } from "./rules/no-managed-runtime-per-call.ts"
@@ -49,7 +50,11 @@ import { noUnboundedConcurrency } from "./rules/no-unbounded-concurrency.ts"
 import { noUnredactedValueInDiagnostic } from "./rules/no-unredacted-value-in-diagnostic.ts"
 import { noUntypedTryPromiseCatch } from "./rules/no-untyped-try-promise-catch.ts"
 import { noYieldWithoutStar } from "./rules/no-yield-without-star.ts"
+import { preferArrayGuards } from "./rules/prefer-array-guards.ts"
+import { preferFilterMap } from "./rules/prefer-filter-map.ts"
 import { preferMatchTagsExhaustive } from "./rules/prefer-match-tags-exhaustive.ts"
+import { preferNamedCombinators } from "./rules/prefer-named-combinators.ts"
+import { preferPipeStyle } from "./rules/prefer-pipe-style.ts"
 import { preferPredicateIsTagged } from "./rules/prefer-predicate-is-tagged.ts"
 import { preferRunMain } from "./rules/prefer-run-main.ts"
 import { preferSchemaTaggedUnion } from "./rules/prefer-schema-tagged-union.ts"
@@ -80,6 +85,11 @@ const rules: RulesOf<typeof effectManifest> = {
   "no-deps-interface": noDepsInterface,
   "no-blocking-layer-acquisition": noBlockingLayerAcquisition,
   "no-effect-fn-pipe": noEffectFnPipe,
+  "no-inline-yield": noInlineYield,
+  "prefer-array-guards": preferArrayGuards,
+  "prefer-filter-map": preferFilterMap,
+  "prefer-named-combinators": preferNamedCombinators,
+  "prefer-pipe-style": preferPipeStyle,
   "prefer-service-of": preferServiceOf,
   "no-per-call-cache-construction": noPerCallCacheConstruction,
   "no-duplicate-layer-factory-call": noDuplicateLayerFactoryCall,

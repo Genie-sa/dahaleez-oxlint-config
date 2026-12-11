@@ -1,11 +1,7 @@
 import type { Context, ESTree, Variable } from "@oxlint/plugins"
 
-import { memberName, unwrapChain } from "../../../lib/ast.ts"
-import {
-  constInitializerOf,
-  isReassigned,
-  variableOf,
-} from "../../../lib/scope.ts"
+import { memberName, unwrapChain } from "./ast.ts"
+import { constInitializerOf, isReassigned, variableOf } from "./scope.ts"
 import { isGlobalTypeAt } from "./type-syntax.ts"
 
 /** Array methods whose result is a new array when their receiver is one. */

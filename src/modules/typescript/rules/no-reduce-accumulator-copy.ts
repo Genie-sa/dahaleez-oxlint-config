@@ -2,14 +2,14 @@ import { defineRule } from "@oxlint/plugins"
 import type { Context, ESTree, Rule, Variable } from "@oxlint/plugins"
 
 import { unwrapExpression } from "../../../lib/ast.ts"
+import { isKnownArray, methodCall } from "../../../lib/known-arrays.ts"
+import type { MethodCall } from "../../../lib/known-arrays.ts"
 import {
   constInitializerOf,
   isGlobalNamed,
   isReassigned,
   variableOf,
 } from "../../../lib/scope.ts"
-import { isKnownArray, methodCall } from "../internal/known-arrays.ts"
-import type { MethodCall } from "../internal/known-arrays.ts"
 
 /** Array methods that return a fresh copy of their receiver. */
 const ARRAY_COPIES: ReadonlySet<string> = new Set([

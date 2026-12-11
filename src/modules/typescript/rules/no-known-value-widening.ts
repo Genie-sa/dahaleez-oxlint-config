@@ -5,6 +5,7 @@ import { nearestFunction } from "../../../lib/ast.ts"
 import type { FunctionNode } from "../../../lib/ast.ts"
 import { variableOf } from "../../../lib/scope.ts"
 import type { TsrsFile } from "../../../lib/tsrs.ts"
+import { isUnknownKeyword, someResolved } from "../../../lib/type-syntax.ts"
 import { collectTypeScope } from "../internal/alias-substitution.ts"
 import type { TypeScope } from "../internal/alias-substitution.ts"
 import {
@@ -19,7 +20,6 @@ import {
   parameterAnnotation,
   parameterIdentifier,
 } from "../internal/signatures.ts"
-import { isUnknownKeyword, someResolved } from "../internal/type-syntax.ts"
 import {
   hasFlag,
   propertyNames,

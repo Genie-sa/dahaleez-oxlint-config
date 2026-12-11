@@ -55,3 +55,20 @@ export const effectGenerator = (
     ? asGenerator(call.arguments.at(-1))
     : undefined
 }
+
+/** The generator a `.gen` of `Effect`, `Option` or `Result` drives, all of which take values only through `yield*`. */
+export const isDrivenGenerator = (
+  context: Context,
+  fn: ESTree.Node
+): boolean => {
+  const call = fn.parent
+  if (call?.type !== "CallExpression") {
+    return false
+  }
+  return (
+    effectGenerator(context, call) === fn ||
+    (call.arguments.at(-1) === fn &&
+      (isEffectMember(context, call.callee, "Option", GEN) ||
+        isEffectMember(context, call.callee, "Result", GEN)))
+  )
+}

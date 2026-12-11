@@ -1,12 +1,6 @@
 import type { ESTree } from "@oxlint/plugins"
 
 import {
-  isGlobalWrapper,
-  typeArguments,
-  unwrapTransparent,
-} from "./alias-substitution.ts"
-import type { TypeScope } from "./alias-substitution.ts"
-import {
   dereference,
   hasOnlyEmptyMembers,
   isEmptyInterface,
@@ -14,8 +8,14 @@ import {
   referencedName,
   TOP_LEVEL,
   typeBindingAt,
-} from "./type-syntax.ts"
-import type { Resolution } from "./type-syntax.ts"
+} from "../../../lib/type-syntax.ts"
+import type { Resolution } from "../../../lib/type-syntax.ts"
+import {
+  isGlobalWrapper,
+  typeArguments,
+  unwrapTransparent,
+} from "./alias-substitution.ts"
+import type { TypeScope } from "./alias-substitution.ts"
 
 type UnsafeKind = "any" | "loose" | undefined
 

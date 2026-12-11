@@ -2,16 +2,16 @@ import { defineRule } from "@oxlint/plugins"
 import type { Rule } from "@oxlint/plugins"
 
 import {
+  collectFileTypes,
+  isObjectKeyword,
+  someResolved,
+} from "../../../lib/type-syntax.ts"
+import {
   annotatedParameters,
   parameterLabel,
   signatureVisitor,
 } from "../internal/signatures.ts"
 import type { ParameterCandidate } from "../internal/signatures.ts"
-import {
-  collectFileTypes,
-  isObjectKeyword,
-  someResolved,
-} from "../internal/type-syntax.ts"
 import {
   hasFlag,
   typedVerdicts,

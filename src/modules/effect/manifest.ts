@@ -96,6 +96,11 @@ export const effectManifest: ModuleManifest<
   | "no-deps-interface"
   | "no-blocking-layer-acquisition"
   | "no-effect-fn-pipe"
+  | "no-inline-yield"
+  | "prefer-array-guards"
+  | "prefer-filter-map"
+  | "prefer-named-combinators"
+  | "prefer-pipe-style"
   | "prefer-service-of"
   | "no-per-call-cache-construction"
   | "no-duplicate-layer-factory-call"
@@ -158,6 +163,11 @@ export const effectManifest: ModuleManifest<
     "no-deps-interface": {},
     "no-blocking-layer-acquisition": {},
     "no-effect-fn-pipe": {},
+    "no-inline-yield": {},
+    "prefer-array-guards": {},
+    "prefer-filter-map": {},
+    "prefer-named-combinators": {},
+    "prefer-pipe-style": {},
     "prefer-service-of": {},
     "no-per-call-cache-construction": {},
     "no-duplicate-layer-factory-call": {},

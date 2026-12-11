@@ -1,25 +1,8 @@
 import { defineRule } from "@oxlint/plugins"
-import type { Context, ESTree, Rule } from "@oxlint/plugins"
+import type { Rule } from "@oxlint/plugins"
 
 import { nearestFunction } from "../../../lib/ast.ts"
-import { isEffectMember } from "../../../lib/effect-imports.ts"
-import { effectGenerator } from "../internal/effect-fn.ts"
-
-const GEN = new Set(["gen"])
-
-/** The generator a `.gen` of `Effect`, `Option` or `Result` drives, all of which take values only through `yield*`. */
-const isDrivenGenerator = (context: Context, fn: ESTree.Node): boolean => {
-  const call = fn.parent
-  if (call?.type !== "CallExpression") {
-    return false
-  }
-  return (
-    effectGenerator(context, call) === fn ||
-    (call.arguments.at(-1) === fn &&
-      (isEffectMember(context, call.callee, "Option", GEN) ||
-        isEffectMember(context, call.callee, "Result", GEN)))
-  )
-}
+import { isDrivenGenerator } from "../internal/effect-fn.ts"
 
 export const noYieldWithoutStar: Rule = defineRule({
   meta: {

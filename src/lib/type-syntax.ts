@@ -1,6 +1,6 @@
 import type { Context, ESTree } from "@oxlint/plugins"
 
-import { ancestors, findInSubtree, walk } from "../../../lib/ast.ts"
+import { ancestors, findInSubtree, walk } from "./ast.ts"
 
 type TypeDeclaration =
   | ESTree.TSTypeAliasDeclaration
