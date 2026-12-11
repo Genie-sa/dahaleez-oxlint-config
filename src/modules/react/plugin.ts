@@ -10,6 +10,7 @@ import { noContextProvider } from "./rules/no-context-provider.ts"
 import { noFetchInEffect } from "./rules/no-fetch-in-effect.ts"
 import { noManualMemo } from "./rules/no-manual-memo.ts"
 import { noSvgWithoutTitle } from "./rules/no-svg-without-title.ts"
+import { noUncancelledAnimationFrame } from "./rules/no-uncancelled-animation-frame.ts"
 import { noUnlabeledIconButton } from "./rules/no-unlabeled-icon-button.ts"
 import { noUseNoMemo } from "./rules/no-use-no-memo.ts"
 import { preferDesignSystem } from "./rules/prefer-design-system.ts"
@@ -18,6 +19,7 @@ import { requireEffectCleanup } from "./rules/require-effect-cleanup.ts"
 import { requireEffectDependencies } from "./rules/require-effect-dependencies.ts"
 import { requireEffectReason } from "./rules/require-effect-reason.ts"
 import { requireImeSafeEnterHandler } from "./rules/require-ime-safe-enter-handler.ts"
+import { validEffectCleanup } from "./rules/valid-effect-cleanup.ts"
 
 export const rules: RulesOf<typeof reactManifest> = {
   "banned-imports": bannedImportsRule(
@@ -29,6 +31,7 @@ export const rules: RulesOf<typeof reactManifest> = {
   "no-fetch-in-effect": noFetchInEffect,
   "no-manual-memo": noManualMemo,
   "no-svg-without-title": noSvgWithoutTitle,
+  "no-uncancelled-animation-frame": noUncancelledAnimationFrame,
   "no-unlabeled-icon-button": noUnlabeledIconButton,
   "no-use-no-memo": noUseNoMemo,
   "prefer-design-system": preferDesignSystem,
@@ -37,6 +40,7 @@ export const rules: RulesOf<typeof reactManifest> = {
   "require-effect-dependencies": requireEffectDependencies,
   "require-effect-reason": requireEffectReason,
   "require-ime-safe-enter-handler": requireImeSafeEnterHandler,
+  "valid-effect-cleanup": validEffectCleanup,
 }
 
 const plugin: Plugin = definePlugin({

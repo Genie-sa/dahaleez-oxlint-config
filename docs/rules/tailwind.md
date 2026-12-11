@@ -7,11 +7,20 @@ In `react()`: auto-enabled when `tailwindcss` is a dependency. Force it with `{ 
 | Rule | Description |
 | --- | --- |
 | [`prefer-cn`](#dahaleeztailwindprefer-cn) | Require a dynamic class value to go through `cn(…)` before it reaches a `class`, `className` or `*ClassName` prop, and a class-named binding to be built with it. |
+| [`require-static-classes`](#dahaleeztailwindrequire-static-classes) | Require complete Tailwind class names instead of interpolating or concatenating parts of a class. |
 | [`use-logical-classes`](#dahaleeztailwinduse-logical-classes) | Require a logical Tailwind utility over its physical left/right twin in class values, so a right-to-left layout mirrors. |
 
 ## `@dahaleez/tailwind/prefer-cn`
 
 Require a dynamic class value to go through `cn(…)` before it reaches a `class`, `className` or `*ClassName` prop, and a class-named binding to be built with it.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/tailwind/require-static-classes`
+
+Require complete Tailwind class names instead of interpolating or concatenating parts of a class.
 
 - **Default:** on
 - **Type information:** not needed

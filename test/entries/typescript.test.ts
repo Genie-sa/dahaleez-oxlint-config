@@ -47,6 +47,7 @@ export const welcome = (user: User): string => greet(user)
   "src/self.ts": `import { value as imported } from "./self.ts"
 
 export const value = 42
+
 export const read = (): number => imported
 `,
   "src/throw.ts": `export const fail = (): never => {
@@ -63,7 +64,13 @@ export const missing = undeclared
   "src/unsafe.js": `export const read = (input) => input.nested.value
 `,
   "src/instance.ts": `export const isMap = (value: unknown): boolean => value instanceof Map
+
 export const isTypeError = (value: unknown): boolean => value instanceof TypeError
+`,
+  "src/spacing.ts": `export const total = (amount: number): number => {
+  const tax = amount * 0.15
+  return amount + tax
+}
 `,
   "src/spread.ts": `export interface Options {
   readonly name: string
@@ -93,6 +100,7 @@ export const code = (status: number): string => {
     case 200:
       return "ok"
   }
+
   return "unknown"
 }
 `,
@@ -162,6 +170,7 @@ describe("typescript()", () => {
       "src/pipeline.ts @dahaleez/typescript(no-array-filter-map)",
       "src/self.ts import(no-cycle)",
       "src/self.ts import(no-self-import)",
+      "src/spacing.ts @dahaleez/typescript(require-readable-spacing)",
       "src/spread.ts @dahaleez/typescript(no-conditional-empty-object-spread)",
       "src/switch.ts typescript(switch-exhaustiveness-check)",
       "src/switch.ts typescript(switch-exhaustiveness-check)",
@@ -171,5 +180,5 @@ describe("typescript()", () => {
       "src/warning.ts @dahaleez/typescript(no-comments)",
       "src/warning.ts eslint(no-warning-comments)",
     ])
-  }, 60_000)
+  })
 })

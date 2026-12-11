@@ -6,6 +6,11 @@ export default defineConfig({
   extends: [typescript({ vitest: true })],
   ignorePatterns: ["dist/**", "vendor/**", "docs/**"],
   rules: {
+    // why: AST visitors group a guard with the code that handles that node.
+    "@dahaleez/typescript/require-readable-spacing": [
+      "error",
+      { scope: "top-level" },
+    ],
     "@dahaleez/typescript/no-comments": ["error", { jsdoc: "allow" }],
   },
   overrides: [

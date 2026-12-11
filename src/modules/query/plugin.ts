@@ -10,8 +10,10 @@ import { noDeprecatedFilters } from "./rules/no-deprecated-filters.ts"
 import { noFetchInQueryFn } from "./rules/no-fetch-in-query-fn.ts"
 import { noInlineKeys } from "./rules/no-inline-keys.ts"
 import { noOverriddenCallbacks } from "./rules/no-overridden-callbacks.ts"
+import { noRestDestructuring } from "./rules/no-rest-destructuring.ts"
 import { optimisticUpdateComplete } from "./rules/optimistic-update-complete.ts"
 import { requireDestructuredHooks } from "./rules/require-destructured-hooks.ts"
+import { stableQueryClient } from "./rules/stable-query-client.ts"
 
 const rules: RulesOf<typeof queryManifest> = {
   "exhaustive-key": exhaustiveKey,
@@ -21,8 +23,10 @@ const rules: RulesOf<typeof queryManifest> = {
   "no-fetch-in-query-fn": noFetchInQueryFn,
   "no-inline-keys": noInlineKeys,
   "no-overridden-callbacks": noOverriddenCallbacks,
+  "no-rest-destructuring": noRestDestructuring,
   "optimistic-update-complete": optimisticUpdateComplete,
   "require-destructured-hooks": requireDestructuredHooks,
+  "stable-query-client": stableQueryClient,
 }
 
 const plugin: Plugin = definePlugin({

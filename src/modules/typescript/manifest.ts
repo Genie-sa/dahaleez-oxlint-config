@@ -30,6 +30,7 @@ export const typescriptManifest: ModuleManifest<
   | "no-known-value-widening"
   | "no-lint-evasion"
   | "no-locale-compare"
+  | "no-module-mocking"
   | "no-object-parameters"
   | "no-reduce-accumulator-copy"
   | "no-reflect-apply"
@@ -43,6 +44,7 @@ export const typescriptManifest: ModuleManifest<
   | "no-unsafe-dictionary-type"
   | "no-useless-template-literal"
   | "no-widen-then-assert"
+  | "require-readable-spacing"
   | "require-suppression-reason"
   | "typed-uninitialized-let"
 > = defineManifest({
@@ -67,6 +69,7 @@ export const typescriptManifest: ModuleManifest<
     "no-known-value-widening": {},
     "no-lint-evasion": {},
     "no-locale-compare": {},
+    "no-module-mocking": { defaultOff: true },
     "no-object-parameters": {},
     "no-reduce-accumulator-copy": {},
     "no-reflect-apply": {},
@@ -80,6 +83,7 @@ export const typescriptManifest: ModuleManifest<
     "no-unsafe-dictionary-type": {},
     "no-useless-template-literal": {},
     "no-widen-then-assert": {},
+    "require-readable-spacing": {},
     "require-suppression-reason": {},
     "typed-uninitialized-let": { offIn: JAVASCRIPT_FILES },
   },

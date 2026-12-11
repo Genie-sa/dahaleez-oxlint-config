@@ -69,7 +69,12 @@ export const isClassBuilderCall = (
   if (callee.type === "Identifier") {
     const binding = importOf(context, callee)
     if (binding !== undefined) {
-      return CLASS_BUILDER_MODULES.has(binding.source) || callee.name === "cn"
+      return (
+        !binding.typeOnly &&
+        (CLASS_BUILDER_MODULES.has(binding.source) ||
+          binding.imported === "cn" ||
+          callee.name === "cn")
+      )
     }
   }
   return (

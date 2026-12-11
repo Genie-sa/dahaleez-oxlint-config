@@ -20,6 +20,7 @@ import { noJsonStringifyError } from "./rules/no-json-stringify-error.ts"
 import { noKnownValueWidening } from "./rules/no-known-value-widening.ts"
 import { noLintEvasion } from "./rules/no-lint-evasion.ts"
 import { noLocaleCompare } from "./rules/no-locale-compare.ts"
+import { noModuleMocking } from "./rules/no-module-mocking.ts"
 import { noObjectParameters } from "./rules/no-object-parameters.ts"
 import { noReduceAccumulatorCopy } from "./rules/no-reduce-accumulator-copy.ts"
 import { noReflectApply } from "./rules/no-reflect-apply.ts"
@@ -33,6 +34,7 @@ import { noUnknownTypeAliases } from "./rules/no-unknown-type-aliases.ts"
 import { noUnsafeDictionaryType } from "./rules/no-unsafe-dictionary-type.ts"
 import { noUselessTemplateLiteral } from "./rules/no-useless-template-literal.ts"
 import { noWidenThenAssert } from "./rules/no-widen-then-assert.ts"
+import { requireReadableSpacing } from "./rules/require-readable-spacing.ts"
 import { requireSuppressionReason } from "./rules/require-suppression-reason.ts"
 import { typedUninitializedLet } from "./rules/typed-uninitialized-let.ts"
 
@@ -54,6 +56,7 @@ const rules: RulesOf<typeof typescriptManifest> = {
   "no-known-value-widening": noKnownValueWidening,
   "no-lint-evasion": noLintEvasion,
   "no-locale-compare": noLocaleCompare,
+  "no-module-mocking": noModuleMocking,
   "no-object-parameters": noObjectParameters,
   "no-reduce-accumulator-copy": noReduceAccumulatorCopy,
   "no-reflect-apply": noReflectApply,
@@ -67,6 +70,7 @@ const rules: RulesOf<typeof typescriptManifest> = {
   "no-unsafe-dictionary-type": noUnsafeDictionaryType,
   "no-useless-template-literal": noUselessTemplateLiteral,
   "no-widen-then-assert": noWidenThenAssert,
+  "require-readable-spacing": requireReadableSpacing,
   "require-suppression-reason": requireSuppressionReason,
   "typed-uninitialized-let": typedUninitializedLet,
 }

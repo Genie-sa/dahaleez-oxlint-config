@@ -21,16 +21,20 @@ const QUERY_FACTORIES: ReadonlySet<string> = new Set([
   "infiniteQueryOptions",
 ])
 
-const QUERY_HOOKS: ReadonlySet<string> = new Set([
+export const TRACKED_QUERY_HOOKS: ReadonlySet<string> = new Set([
   "useQuery",
   "useSuspenseQuery",
   "useInfiniteQuery",
   "useSuspenseInfiniteQuery",
+])
+
+const QUERY_HOOKS: ReadonlySet<string> = new Set([
+  ...TRACKED_QUERY_HOOKS,
   "usePrefetchQuery",
   "usePrefetchInfiniteQuery",
 ])
 
-const QUERIES_HOOKS: ReadonlySet<string> = new Set([
+export const QUERIES_HOOKS: ReadonlySet<string> = new Set([
   "useQueries",
   "useSuspenseQueries",
 ])

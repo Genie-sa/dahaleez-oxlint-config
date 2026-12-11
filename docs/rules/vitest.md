@@ -7,7 +7,9 @@ In `typescript()`: auto-enabled when `vitest` is a dependency. Force it with `{ 
 | Rule | Description |
 | --- | --- |
 | [`no-fixed-wait-in-tests`](#dahaleezvitestno-fixed-wait-in-tests) | Disallow fixed waits in vitest tests: a Promise only `setTimeout` settles, `setTimeout` from `node:timers/promises`, an awaited `sleep(n)`-style helper, and `waitForTimeout`. |
+| [`no-flake-masking`](#dahaleezvitestno-flake-masking) | Disallow positive Vitest retry counts and test or hook timeouts above the configured limit (10,000 ms by default). |
 | [`no-test-exports`](#dahaleezvitestno-test-exports) | Disallow exports from a test file (`*.test.*`, `*.spec.*`, `*.integration.*` or `*.e2e.*` importing `vitest` or `@effect/vitest`): a test that another file imports runs its suite there too. |
+| [`no-unsignaled-poll`](#dahaleezvitestno-unsignaled-poll) | Require a completion signal for Vitest polling and disallow repeated scheduler yields used as waits. |
 
 Native rules this module turns on:
 
@@ -64,9 +66,44 @@ Disallow fixed waits in vitest tests: a Promise only `setTimeout` settles, `setT
 - **Type information:** not needed
 - **Fix:** —
 
+## `@dahaleez/vitest/no-flake-masking`
+
+Disallow positive Vitest retry counts and test or hook timeouts above the configured limit (10,000 ms by default).
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "properties": {
+      "maxTimeoutMs": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 10000,
+        "description": "Largest allowed test or hook timeout in milliseconds."
+      }
+    },
+    "additionalProperties": false
+  }
+]
+```
+
 ## `@dahaleez/vitest/no-test-exports`
 
 Disallow exports from a test file (`*.test.*`, `*.spec.*`, `*.integration.*` or `*.e2e.*` importing `vitest` or `@effect/vitest`): a test that another file imports runs its suite there too.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/vitest/no-unsignaled-poll`
+
+Require a completion signal for Vitest polling and disallow repeated scheduler yields used as waits.
 
 - **Default:** on
 - **Type information:** not needed

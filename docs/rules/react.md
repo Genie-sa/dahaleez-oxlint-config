@@ -13,6 +13,7 @@ In `react()`: always on via `react()`.
 | [`no-fetch-in-effect`](#dahaleezreactno-fetch-in-effect) | Disallow loading data inside `useEffect` or `useLayoutEffect` with `fetch`, axios, ky, superagent or an `Effect.run*` call. An effect fetch starts after render, races when inputs change, and has no cache; load it with TanStack Query or a route loader. |
 | [`no-manual-memo`](#dahaleezreactno-manual-memo) | Disallow `memo`, `useMemo` and `useCallback` from React. The React Compiler memoizes components, values and callbacks, so a manual one only adds dependency lists to get wrong. |
 | [`no-svg-without-title`](#dahaleezreactno-svg-without-title) | Require an accessible name on an inline `<svg>`: a `<title>` child with content, an `aria-label`, or a marker that it is decorative. A self-closing `<svg />` reports too. |
+| [`no-uncancelled-animation-frame`](#dahaleezreactno-uncancelled-animation-frame) | Require an effect that schedules an animation frame to cancel the pending frame in its cleanup, including frames scheduled by a recurring loop. |
 | [`no-unlabeled-icon-button`](#dahaleezreactno-unlabeled-icon-button) | Require an accessible name on an icon-only `<button>` or `<Button>`. Without a label, visible text or image alt text, a screen reader cannot reach the control. |
 | [`no-use-no-memo`](#dahaleezreactno-use-no-memo) | Disallow the `"use no memo"` directive, and its older `"use no forget"` spelling. It removes a component or file from the React Compiler, which hides the bailout instead of fixing it. |
 | [`prefer-design-system`](#dahaleezreactprefer-design-system) | Disallow rendering an intrinsic element or importing a library component that a design-system component already wraps, as listed in the `use` map. Turn it off in the design system's own folder. |
@@ -21,6 +22,7 @@ In `react()`: always on via `react()`.
 | [`require-effect-dependencies`](#dahaleezreactrequire-effect-dependencies) | Require a dependency array on `useEffect`, `useLayoutEffect` and `useInsertionEffect`, which otherwise rerun after every render. |
 | [`require-effect-reason`](#dahaleezreactrequire-effect-reason) | Require a `// why:` line directly above every `useEffect`, `useLayoutEffect` and `useInsertionEffect` that names the external system the effect synchronizes with. |
 | [`require-ime-safe-enter-handler`](#dahaleezreactrequire-ime-safe-enter-handler) | Require an `onKeyDown` handler on a text `<input>` or `<textarea>` that acts on Enter to check IME composition first. Enter also confirms Japanese, Chinese and Korean composition, so an unguarded handler submits or clears half-typed text. |
+| [`valid-effect-cleanup`](#dahaleezreactvalid-effect-cleanup) | Require an effect's cleanup to remove each event listener from the same target with the same event type, handler and capture flag. |
 
 ## `@dahaleez/react/banned-imports`
 
@@ -151,6 +153,14 @@ Disallow `memo`, `useMemo` and `useCallback` from React. The React Compiler memo
 ## `@dahaleez/react/no-svg-without-title`
 
 Require an accessible name on an inline `<svg>`: a `<title>` child with content, an `aria-label`, or a marker that it is decorative. A self-closing `<svg />` reports too.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/react/no-uncancelled-animation-frame`
+
+Require an effect that schedules an animation frame to cancel the pending frame in its cleanup, including frames scheduled by a recurring loop.
 
 - **Default:** on
 - **Type information:** not needed
@@ -304,6 +314,14 @@ Options schema:
 ## `@dahaleez/react/require-ime-safe-enter-handler`
 
 Require an `onKeyDown` handler on a text `<input>` or `<textarea>` that acts on Enter to check IME composition first. Enter also confirms Japanese, Chinese and Korean composition, so an unguarded handler submits or clears half-typed text.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/react/valid-effect-cleanup`
+
+Require an effect's cleanup to remove each event listener from the same target with the same event type, handler and capture flag.
 
 - **Default:** on
 - **Type information:** not needed
