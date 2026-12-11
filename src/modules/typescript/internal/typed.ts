@@ -99,10 +99,6 @@ export const propertyNames = (
 export const hasFlag = (type: TsrsType, flag: number): boolean =>
   (type.flags & flag) !== 0
 
-/** `any`, `unknown` or a type parameter: a type that says nothing about the value. */
-export const isOpaque = (file: TsrsFile, type: TsrsType): boolean =>
-  hasFlag(type, file.flags.Any | file.flags.Unknown | file.flags.TypeParameter)
-
 /** Effect 4 marks its data types with `~effect/<Module>` properties: Effect, Layer, Stream, Schema, Option, Context. */
 export const isEffectTypeProperties = (
   names: ReadonlyArray<string> | undefined
