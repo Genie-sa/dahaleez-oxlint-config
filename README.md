@@ -1,0 +1,195 @@
+# dahaleez-oxlint-config
+
+Strict [oxlint](https://oxc.rs) configs for TypeScript, React and Effect 4,
+with matching [oxfmt](https://oxc.rs/docs/guide/usage/formatter) and tsconfig
+presets.
+
+Every rule is an error. The custom rules' messages say how to fix the code.
+
+## Install
+
+```sh
+pnpm add -D dahaleez-oxlint-config oxlint tsrs
+```
+
+You need Node 22.18 or later. `tsrs` gives oxlint the type information that
+type-aware rules need.
+
+## Use
+
+Create `oxlint.config.ts` in the project root:
+
+```ts
+import { typescript } from "dahaleez-oxlint-config/typescript"
+import { defineConfig } from "oxlint"
+
+export default defineConfig({
+  extends: [typescript()],
+  env: typescript().env,
+})
+```
+
+Then run `oxlint`.
+
+Keep the `env` line. oxlint does not read `env` from an extended config, so
+without it `window`, `process` and other globals are reported as undefined in
+JavaScript files.
+
+The config file must be TypeScript. oxlint's JSON config cannot load an npm
+package.
+
+## Entries
+
+| Import | Use it for |
+| --- | --- |
+| `dahaleez-oxlint-config/typescript` | Any TypeScript project |
+| `dahaleez-oxlint-config/react` | React web apps. Includes everything in `typescript()`. |
+| `dahaleez-oxlint-config/effect` | Effect 4 code. Includes everything in `typescript()`. |
+
+A React app with an Effect backend uses both:
+
+```ts
+import { effect } from "dahaleez-oxlint-config/effect"
+import { react } from "dahaleez-oxlint-config/react"
+import { defineConfig } from "oxlint"
+
+export default defineConfig({
+  extends: [react(), effect()],
+  env: react().env,
+})
+```
+
+The order does not matter. The Effect rules only report code that uses
+Effect.
+
+## Rules
+
+- 407 rules with `typescript()`, 541 with `react()` and 463 with `effect()`,
+  counted with every library module on. 116 of them are custom rules.
+- The lint run also reports TypeScript compiler errors.
+- Each entry turns off a few rules in test files, config files, `.d.ts`
+  files and JavaScript files, where those rules do not fit.
+
+The full list, with what each rule reports, is in
+[docs/README.md](docs/README.md).
+
+## Library modules
+
+Some rules only make sense with a specific library. They turn on when that
+library is in your `package.json`.
+
+| Module | Entry | Turns on with |
+| --- | --- | --- |
+| `@dahaleez/vitest` | all | `vitest` |
+| `@dahaleez/query` | `react()` | `@tanstack/react-query` |
+| `@dahaleez/tailwind` | `react()` | `tailwindcss` |
+| `@dahaleez/i18n` | `react()` | i18next, Lingui, react-intl, use-intl, next-intl or Paraglide |
+
+To force a module on or off, pass its option:
+
+```ts
+react({ i18n: false, tailwind: true })
+```
+
+## Options
+
+```ts
+typescript({
+  vitest: true, // force the Vitest rules on or off
+  typeCheck: true, // report TypeScript compiler errors (default: true)
+})
+
+react({
+  reactCompiler: true, // set false if you do not use the React Compiler
+  query: true,
+  tailwind: true,
+  i18n: true,
+})
+
+effect({
+  // Files that start the program. Running Effects is allowed here.
+  // Default: **/main.{ts,mts,cts,tsx}, **/bin/** and **/scripts/**
+  roots: ["src/main.ts"],
+  // Files where Promises are expected, such as framework route handlers.
+  promiseZones: ["src/routes/**"],
+})
+```
+
+For a faster local run, set `DAHALEEZ_TYPE_AWARE=0`. The custom rules then
+skip type information and check syntax only.
+
+## Change a rule
+
+Your own `rules` win over the entry's:
+
+```ts
+export default defineConfig({
+  extends: [typescript()],
+  env: typescript().env,
+  rules: {
+    "eslint/max-lines": ["error", { max: 300 }],
+  },
+})
+```
+
+To change a rule for some files only, add an `overrides` entry. For example,
+`no-console` applies everywhere, so allow it in scripts:
+
+```ts
+export default defineConfig({
+  extends: [typescript()],
+  env: typescript().env,
+  overrides: [{ files: ["scripts/**"], rules: { "eslint/no-console": "off" } }],
+})
+```
+
+In a monorepo, a nested `oxlint.config.ts` replaces the one above it. Each
+workspace config needs its own `extends`.
+
+## Formatter
+
+Install `oxfmt` and create `oxfmt.config.ts`:
+
+```ts
+import { fmt } from "dahaleez-oxlint-config/fmt"
+
+export default fmt()
+```
+
+It formats with 80 columns, two spaces, double quotes, no semicolons and
+sorted imports. To sort Tailwind classes too, pass your stylesheet:
+
+```ts
+fmt({ tailwind: { stylesheet: "./src/styles.css" } })
+```
+
+## tsconfig
+
+```jsonc
+{ "extends": "dahaleez-oxlint-config/tsconfig/react" }
+```
+
+| Preset | Use it for |
+| --- | --- |
+| `dahaleez-oxlint-config/tsconfig` | The strict base the others extend |
+| `dahaleez-oxlint-config/tsconfig/node` | Node apps |
+| `dahaleez-oxlint-config/tsconfig/library` | Published packages. Exports need written types. |
+| `dahaleez-oxlint-config/tsconfig/bundler` | Apps that a bundler builds |
+| `dahaleez-oxlint-config/tsconfig/react` | React apps |
+
+## Move an existing project
+
+1. Add the config, and set every rule that fails to `"off"`. Commit.
+2. Turn one rule back on, fix what it reports, and commit. Repeat.
+
+The package includes a
+[migration skill](skills/migrate-to-dahaleez/SKILL.md) that walks a coding
+agent through these steps.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+MIT

@@ -1,0 +1,89 @@
+import { composeModules, offIn } from "../lib/compose.ts"
+import type { Composed } from "../lib/compose.ts"
+import type { EntryConfig, ModuleManifest } from "../lib/types.ts"
+import { typescriptManifest } from "../modules/typescript/manifest.ts"
+import { vitestManifest } from "../modules/vitest/manifest.ts"
+import {
+  CONFIG_FILES,
+  DECLARATION_FILES,
+  JAVASCRIPT_FILES,
+  OFF_IN_CONFIG_FILES,
+  OFF_IN_DECLARATION_FILES,
+  OFF_IN_JAVASCRIPT_FILES,
+  OFF_IN_TESTS,
+  OFF_IN_TYPESCRIPT_FILES,
+  TEST_FILES,
+  TYPESCRIPT_BASE_RULES,
+  TYPESCRIPT_FILES,
+} from "./rules/typescript.ts"
+
+export interface TypescriptOptions {
+  /** `@dahaleez/vitest` rules and the built-in `vitest/*` set. Detected from `vitest`. */
+  readonly vitest?: boolean
+  /** Report TypeScript errors in the lint run, through tsrs. Defaults to `true`. */
+  readonly typeCheck?: boolean
+}
+
+export const TYPESCRIPT_MODULES: ReadonlyArray<ModuleManifest> = [
+  typescriptManifest,
+  vitestManifest,
+]
+
+/** Combine the base with the config an entry's own modules contribute. */
+export const withBase = (
+  options: TypescriptOptions,
+  extra: Composed
+): EntryConfig => {
+  const base = composeModules(TYPESCRIPT_MODULES, { vitest: options.vitest })
+  return {
+    plugins: [
+      ...new Set([
+        "eslint",
+        "typescript",
+        "unicorn",
+        "import",
+        "promise",
+        "oxc",
+        "node",
+        ...base.plugins,
+        ...extra.plugins,
+      ] as const),
+    ],
+    jsPlugins: [...new Set([...base.jsPlugins, ...extra.jsPlugins])],
+    categories: {
+      correctness: "off",
+      nursery: "off",
+      pedantic: "off",
+      perf: "off",
+      restriction: "off",
+      style: "off",
+      suspicious: "off",
+    },
+    env: { builtin: true, es2024: true, node: true },
+    options: {
+      typeAware: true,
+      typeCheck: options.typeCheck ?? true,
+      reportUnusedDisableDirectives: "error",
+    },
+    rules: { ...TYPESCRIPT_BASE_RULES, ...base.rules, ...extra.rules },
+    overrides: [
+      ...offIn(TYPESCRIPT_FILES, OFF_IN_TYPESCRIPT_FILES),
+      ...offIn(JAVASCRIPT_FILES, OFF_IN_JAVASCRIPT_FILES),
+      ...offIn(TEST_FILES, OFF_IN_TESTS),
+      ...offIn(CONFIG_FILES, OFF_IN_CONFIG_FILES),
+      ...offIn(DECLARATION_FILES, OFF_IN_DECLARATION_FILES),
+      ...base.overrides,
+      ...extra.overrides,
+    ],
+  }
+}
+
+const EMPTY: Composed = { plugins: [], jsPlugins: [], rules: {}, overrides: [] }
+
+/**
+ * Strict TypeScript for any project: eslint, typescript (type-aware through
+ * tsrs), unicorn, import, promise, oxc and node rules, plus `@dahaleez/typescript`.
+ * Vitest rules turn on when `vitest` is a dependency.
+ */
+export const typescript = (options: TypescriptOptions = {}): EntryConfig =>
+  withBase(options, EMPTY)

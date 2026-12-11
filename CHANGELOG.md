@@ -1,0 +1,21 @@
+# dahaleez-oxlint-config
+
+## 0.1.0
+
+First release.
+
+- Entries `dahaleez-oxlint-config/typescript`, `/react` and `/effect`, each a
+  complete oxlint config that composes with the others in any order. Every
+  entry returns its `env`, which the root config copies
+  (`env: react().env`) because oxlint does not read `env` through `extends`.
+- Custom rule modules: `@dahaleez/typescript`, `@dahaleez/vitest`,
+  `@dahaleez/react`, `@dahaleez/query`, `@dahaleez/tailwind`, `@dahaleez/i18n`
+  and `@dahaleez/effect`, plus the vendored `@dahaleez/use-effect`. Library
+  modules turn on when their library is a dependency.
+- Type information for custom rules from tsrs, with a syntax-only fallback.
+- Separate rule scopes for test files (`*.test`, `*.spec`, `*.integration`,
+  `*.e2e`, `__tests__/`, `test/`, `tests/`, `e2e/`), config files, `.d.ts`
+  files and JavaScript files.
+- `dahaleez-oxlint-config/fmt` (oxfmt) and the `dahaleez-oxlint-config/tsconfig`
+  presets: base, node, library, bundler and react.
+- The `migrate-to-dahaleez` agent skill under `skills/`.

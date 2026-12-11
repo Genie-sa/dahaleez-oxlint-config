@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig/library.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true,
+    "isolatedDeclarations": false
+  },
+  "include": ["src", "test", "scripts", "*.config.ts", "*.config.mts"],
+  "exclude": ["test/fixtures"]
+}
