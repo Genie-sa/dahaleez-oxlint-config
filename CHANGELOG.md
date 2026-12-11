@@ -1,5 +1,11 @@
 # dahaleez-oxlint-config
 
+## 0.1.1
+
+### Patch Changes
+
+- 170aa72: Remove an unused internal type helper from the published build.
+
 ## 0.1.0
 
 First release.
