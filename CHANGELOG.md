@@ -1,5 +1,11 @@
 # dahaleez-oxlint-config
 
+## 0.2.0
+
+### Minor Changes
+
+- 9de320a: Enable five new rules in `effect()` for named Option and Result conversions, pipe style, generator bindings, array emptiness checks and filtering with Effect's Array helpers. The existing `no-raw-globals` rule now also flags calls to Node crypto's random byte and UUID generators and recommends `SecureRandom`.
+
 ## 0.1.1
 
 ### Patch Changes
