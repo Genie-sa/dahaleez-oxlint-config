@@ -1,11 +1,14 @@
 import { composeModules, offIn } from "../lib/compose.ts"
 import { isEnabled } from "../lib/detect.ts"
 import type { EntryConfig, ModuleManifest, RuleMap } from "../lib/types.ts"
+import { effectUiManifest } from "../modules/effect-ui/manifest.ts"
 import { effectManifest } from "../modules/effect/manifest.ts"
 import { withBase } from "./typescript.ts"
 import type { TypescriptOptions } from "./typescript.ts"
 
 export interface EffectOptions extends TypescriptOptions {
+  /** Include the Effect UI component and test harness rules. Defaults to true. */
+  readonly ui?: boolean
   /**
    * Composition roots: the entrypoints that build the runtime and run the
    * program. Run-site bans (`Effect.run*`, `ManagedRuntime.make`,
@@ -26,7 +29,10 @@ export const DEFAULT_ROOTS: ReadonlyArray<string> = [
   "**/scripts/**",
 ]
 
-export const EFFECT_MODULES: ReadonlyArray<ModuleManifest> = [effectManifest]
+export const EFFECT_MODULES: ReadonlyArray<ModuleManifest> = [
+  effectManifest,
+  effectUiManifest,
+]
 
 /** Rules that guard run sites and wiring, lifted in composition roots. */
 export const OFF_IN_ROOTS: ReadonlyArray<string> = [
@@ -70,7 +76,7 @@ const VITEST_EFFECT_RULES: RuleMap = {
  * so the same config serves a mixed codebase.
  */
 export const effect = (options: EffectOptions = {}): EntryConfig => {
-  const composed = composeModules(EFFECT_MODULES, {})
+  const composed = composeModules(EFFECT_MODULES, { ui: options.ui })
   const vitest = isEnabled(options.vitest, ["vitest"])
   return withBase(options, {
     plugins: composed.plugins,
