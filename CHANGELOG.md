@@ -1,5 +1,11 @@
 # dahaleez-oxlint-config
 
+## 0.4.1
+
+### Patch Changes
+
+- 44c2f4d: Run all nine `@dahaleez/use-effect` rules through the same Oxlint plugin API as the other presets. Existing rule names and overrides still work. The rules recognize aliased React imports, ignore shadowed hooks and count state declarations independently of JSX reads.
+
 ## 0.4.0
 
 ### Minor Changes
