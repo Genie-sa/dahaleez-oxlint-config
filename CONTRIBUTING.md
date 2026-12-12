@@ -2,7 +2,8 @@
 
 ```sh
 pnpm install
-pnpm check        # typecheck, lint (the repo lints itself), format, tests, docs
+pnpm check        # typecheck with Effect diagnostics, lint, format, tests, docs
+pnpm typecheck    # build with tsc, then check the project with effect-tsgo tsrs
 pnpm test         # every rule through oxlint's RuleTester, plus entry tests on real oxlint
 pnpm run docs     # regenerate docs/ (bare `pnpm docs` is a pnpm built-in)
 ```

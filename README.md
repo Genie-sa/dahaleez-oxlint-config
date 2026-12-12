@@ -203,6 +203,52 @@ fmt({ tailwind: { stylesheet: "./src/styles.css" } })
 | `dahaleez-oxlint-config/tsconfig/library` | Published packages. Exports need written types. |
 | `dahaleez-oxlint-config/tsconfig/bundler` | Apps that a bundler builds |
 | `dahaleez-oxlint-config/tsconfig/react` | React apps |
+| `dahaleez-oxlint-config/tsconfig/effect` | Effect language service settings. Add after your existing preset. |
+
+### Effect compiler diagnostics
+
+The `effect()` entry configures Oxlint. To check Effect types in your editor
+and CI as well, add the Effect preset to your project's `tsconfig.json`.
+Keep your existing Node, React, library or bundler preset first.
+
+```json
+{
+  "extends": [
+    "dahaleez-oxlint-config/tsconfig/node",
+    "dahaleez-oxlint-config/tsconfig/effect"
+  ]
+}
+```
+
+The preset only sets `compilerOptions.plugins`. TypeScript replaces plugin
+arrays when configs extend one another. If you already use other plugins,
+copy the [Effect plugin object](tsconfig/effect.json) to the end of your
+existing array instead.
+
+For TypeScript 7, install the Effect compiler wrapper and run it in your
+CI typecheck step. This uses the language service built into the wrapper
+and leaves the installed compilers untouched.
+
+```sh
+pnpm add -D @effect/tsgo
+pnpm exec effect-tsgo tsrs --noEmit -p tsconfig.json
+```
+
+Use `effect-tsgo tsc --noEmit -p tsconfig.json` for the TypeScript compiler.
+Check the [supported versions](https://github.com/Effect-TS/tsgo#supported-package-versions)
+when upgrading. The wrapper can fall back to a different bundled compiler.
+For editors that accept a language server command, use
+`effect-tsgo tsc --lsp --stdio` as the TypeScript server.
+
+For TypeScript 6, install `@effect/language-service`, select the workspace
+TypeScript version in your editor and run
+`pnpm exec effect-language-service diagnostics --project tsconfig.json --strict`
+alongside your regular typecheck.
+
+Effect errors and warnings fail the check. Suggestions are advisory.
+The preset promotes cases such as an `unknown` error channel, returning
+a nested Effect from a generator and merging interdependent layers to
+errors. Available diagnostics depend on the compiler version.
 
 ## Move an existing project
 
