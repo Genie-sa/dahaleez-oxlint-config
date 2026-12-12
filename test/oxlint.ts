@@ -2,6 +2,7 @@ import { execFile } from "node:child_process"
 import {
   mkdirSync,
   mkdtempSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -101,7 +102,7 @@ export const lintProject = async (
     for (const name of LINKED_PACKAGES) {
       mkdirSync(dirname(join(dir, "node_modules", name)), { recursive: true })
       symlinkSync(
-        join(ROOT, "node_modules", name),
+        realpathSync(join(ROOT, "node_modules", name)),
         join(dir, "node_modules", name)
       )
     }
@@ -110,7 +111,7 @@ export const lintProject = async (
       mkdirSync(dirname(join(dir, path)), { recursive: true })
       writeFileSync(join(dir, path), contents)
     }
-    const { stdout } = await run(
+    const { stdout, stderr } = await run(
       OXLINT,
       ["--format", "json", "oxlint.config.mts", ...Object.keys(project.files)],
       { cwd: dir, maxBuffer: 64 * 1024 * 1024 }
@@ -121,8 +122,11 @@ export const lintProject = async (
           cause: error,
         })
       }
-      return { stdout: printed }
+      return { stdout: printed, stderr: outputOf(error, "stderr") }
     })
+    if (stderr.includes("dahaleez: tsrs request failed")) {
+      throw new Error(stderr)
+    }
     if (!stdout.trimStart().startsWith("{")) {
       throw new Error(`oxlint did not lint:\n${stdout}`)
     }
