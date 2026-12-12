@@ -2,7 +2,6 @@ import { execFile } from "node:child_process"
 import {
   mkdirSync,
   mkdtempSync,
-  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -102,7 +101,7 @@ export const lintProject = async (
     for (const name of LINKED_PACKAGES) {
       mkdirSync(dirname(join(dir, "node_modules", name)), { recursive: true })
       symlinkSync(
-        realpathSync(join(ROOT, "node_modules", name)),
+        join(ROOT, "node_modules", name),
         join(dir, "node_modules", name)
       )
     }
@@ -113,7 +112,14 @@ export const lintProject = async (
     }
     const { stdout, stderr } = await run(
       OXLINT,
-      ["--format", "json", "oxlint.config.mts", ...Object.keys(project.files)],
+      // why: Limit per-thread parser buffers so Linux runners can fork tsrs while Vitest runs fixtures in parallel.
+      [
+        "--threads=1",
+        "--format",
+        "json",
+        "oxlint.config.mts",
+        ...Object.keys(project.files),
+      ],
       { cwd: dir, maxBuffer: 64 * 1024 * 1024 }
     ).catch((error: unknown) => {
       const printed = outputOf(error, "stdout")
