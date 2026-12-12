@@ -3,6 +3,7 @@ import type { RuleMap } from "../../lib/types.ts"
 export const ESLINT_RULES: RuleMap = {
   "eslint/array-callback-return": "error",
   "eslint/block-scoped-var": "error",
+  "eslint/complexity": ["error", 20],
   "eslint/constructor-super": "error",
   "eslint/curly": ["error", "all"],
   "eslint/default-case-last": "error",

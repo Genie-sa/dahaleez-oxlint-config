@@ -64,7 +64,7 @@ Effect.
 
 ## Rules
 
-- 412 rules with `typescript()`, 550 with `react()` and 477 with `effect()`,
+- 413 rules with `typescript()`, 551 with `react()` and 478 with `effect()`,
   counted with every library module on. 143 of them are custom rules.
 - The lint run also reports TypeScript compiler errors.
 - Each entry turns off a few rules in test files, config files, `.d.ts`
@@ -133,6 +133,53 @@ effect({
   promiseZones: ["src/routes/**"],
 })
 ```
+
+### Function complexity
+
+All presets check JavaScript and TypeScript functions. Each limit defaults
+to 20. A score of 20 passes and 21 reports an error. Set either limit to
+`false` to disable just that check.
+
+```ts
+typescript({ complexity: { cognitive: 15, cyclomatic: 10 } })
+react({ complexity: { cognitive: 12, cyclomatic: false } })
+```
+
+- `@dahaleez/typescript/max-cognitive-complexity` measures how much control
+  flow a reader has to keep in mind. It starts at zero and adds extra points
+  for nesting. The message lists up to three of the largest contributors.
+- `eslint/complexity` uses Oxlint's classic cyclomatic complexity metric.
+  It starts at one and adds a point for each decision, regardless of depth.
+
+In Effect code, each generator and callback has its own score. For example,
+two nested `if` statements in an `Effect.gen` body or an `Effect.match`
+handler score 3 on both measures. Neither `yield*` nor calls such as
+`Effect.match` and `Effect.catchTag` add points by themselves.
+
+For example, these functions check the same three boolean fields.
+
+```ts
+const nested = (draft: Draft): boolean => {
+  if (draft.ready) {
+    if (draft.reviewed) {
+      if (draft.approved) {
+        return true
+      }
+    }
+  }
+
+  return false
+}
+
+const canPublish = (draft: Draft): boolean =>
+  draft.ready && draft.reviewed && draft.approved
+```
+
+| Form | Cognitive | Cyclomatic |
+| --- | ---: | ---: |
+| Three nested `if` statements | 6 (1 + 2 + 3) | 4 (1 + 3 decisions) |
+| Three guard clauses with early returns | 3 (1 + 1 + 1) | 4 (1 + 3 decisions) |
+| One chain of two `&&` operators | 1 (one run) | 3 (1 + 2 decisions) |
 
 ### Vitest
 
