@@ -1,6 +1,6 @@
 {
   "name": "dahaleez-oxlint-config",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Strict oxlint configs for TypeScript, React and Effect 4, with oxfmt and tsconfig presets.",
   "type": "module",
   "license": "MIT",

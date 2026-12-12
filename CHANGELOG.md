@@ -1,5 +1,14 @@
 # dahaleez-oxlint-config
 
+## 0.5.0
+
+### Minor Changes
+
+- 098f5e9: Add an opt-in `dahaleez-oxlint-config/tsconfig/effect` preset for Effect
+  language service diagnostics. Extend it after your existing tsconfig preset
+  and run `effect-tsgo tsrs --noEmit` or `effect-tsgo tsc --noEmit` in CI.
+  Existing Oxlint and TypeScript presets keep their defaults.
+
 ## 0.4.1
 
 ### Patch Changes
