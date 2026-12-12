@@ -39,6 +39,7 @@ const outputOf = (error: unknown, stream: "stdout" | "stderr"): string => {
 
 export interface Diagnostic {
   readonly code: string
+  readonly severity: string
   readonly message: string
   readonly filename: string
   readonly line: number
@@ -46,6 +47,7 @@ export interface Diagnostic {
 
 interface RawDiagnostic {
   readonly code?: string
+  readonly severity: string
   readonly message: string
   readonly filename: string
   readonly labels?: ReadonlyArray<{ readonly span: { readonly line: number } }>
@@ -128,6 +130,7 @@ export const lintProject = async (
       JSON.parse(stdout)
     return parsed.diagnostics.map((diagnostic) => ({
       code: diagnostic.code ?? "",
+      severity: diagnostic.severity,
       message: diagnostic.message,
       filename: diagnostic.filename,
       line: diagnostic.labels?.[0]?.span.line ?? 0,

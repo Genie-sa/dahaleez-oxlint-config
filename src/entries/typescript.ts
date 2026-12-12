@@ -18,7 +18,7 @@ import {
 } from "./rules/typescript.ts"
 
 export interface TypescriptOptions {
-  /** `@dahaleez/vitest` rules and the built-in `vitest/*` set. Detected from `vitest`. */
+  /** `@dahaleez/vitest` rules and the built-in `vitest/*` set. Detected from `vitest` or `@effect/vitest`. */
   readonly vitest?: boolean
   /** Report TypeScript errors in the lint run, through tsrs. Defaults to `true`. */
   readonly typeCheck?: boolean
@@ -83,7 +83,7 @@ const EMPTY: Composed = { plugins: [], jsPlugins: [], rules: {}, overrides: [] }
 /**
  * Strict TypeScript for any project: eslint, typescript (type-aware through
  * tsrs), unicorn, import, promise, oxc and node rules, plus `@dahaleez/typescript`.
- * Vitest rules turn on when `vitest` is a dependency.
+ * Vitest rules turn on when `vitest` or `@effect/vitest` is a dependency.
  */
 export const typescript = (options: TypescriptOptions = {}): EntryConfig =>
   withBase(options, EMPTY)

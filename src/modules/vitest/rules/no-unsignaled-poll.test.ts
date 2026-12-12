@@ -4,6 +4,7 @@ import { noUnsignaledPoll } from "./no-unsignaled-poll.ts"
 const vitest = 'import { vi, it, expect } from "vitest"\n'
 const testBody = (body: string) =>
   `${vitest}it("works", async () => { ${body} })`
+const recorder = [{ messageId: "recorder" }]
 const waitFor = [{ messageId: "waitFor" }]
 const waitUntil = [{ messageId: "waitUntil" }]
 const repeatedYield = [{ messageId: "repeatedYield" }]
@@ -11,6 +12,18 @@ const missingMatcher = [{ messageId: "missingMatcher" }]
 
 ruleTester().run("no-unsignaled-poll", noUnsignaledPoll, {
   valid: [
+    {
+      code: testBody("await expect.poll(() => requests.length).toBe(1)"),
+      options: [{ recorderNames: ["outbox"] }],
+    },
+    testBody("await expect.poll(() => state.current.requests.length).toBe(1)"),
+    testBody("await expect.poll(() => products).toHaveLength(2)"),
+    testBody("await vi.waitFor(() => expect(screen.text).toBe('done'))"),
+    testBody(
+      "const expect = other; await vi.waitFor(() => expect(spy).toHaveBeenCalled())"
+    ),
+    testBody("await send(); expect(spy).toHaveBeenCalled()"),
+
     testBody("await vi.waitFor(() => expect(state.ready).toBe(true))"),
     testBody("await vi.waitFor(() => void expect(state.ready).toBe(true))"),
     testBody(
@@ -65,6 +78,56 @@ ruleTester().run("no-unsignaled-poll", noUnsignaledPoll, {
     "export const tick = async () => { await Promise.resolve(); await Promise.resolve() }",
   ],
   invalid: [
+    {
+      code: testBody(
+        "await expect.poll(() => send).toHaveBeenNthCalledWith(1, data)"
+      ),
+      errors: recorder,
+    },
+    {
+      code: testBody("await vi.waitFor(() => expect(outbox).toHaveLength(1))"),
+      options: [{ recorderNames: ["outbox"] }],
+      errors: recorder,
+    },
+    {
+      code: testBody(
+        "await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1))"
+      ),
+      errors: recorder,
+    },
+    {
+      code: testBody(
+        "await vi.waitFor(() => { expect(api.send).not.toHaveBeenCalled() })"
+      ),
+      errors: recorder,
+    },
+    {
+      code: testBody("await expect.poll(() => send.mock.calls.length).toBe(1)"),
+      errors: recorder,
+    },
+    {
+      code: testBody(
+        "await expect.poll(() => spy).not.toHaveBeenCalledWith(42)"
+      ),
+      errors: recorder,
+    },
+    {
+      code: testBody(
+        "await vi.waitFor(() => expect(requests).toHaveLength(1))"
+      ),
+      errors: recorder,
+    },
+    {
+      code: testBody(
+        "await expect.poll(() => logs.recordedCalls.size).toBe(1)"
+      ),
+      errors: recorder,
+    },
+    {
+      code: 'import { expect as check } from "vitest"; await check.poll(() => client.mock.results[0]).toBeDefined()',
+      errors: recorder,
+    },
+
     { code: testBody("await vi.waitFor(() => state.ready)"), errors: waitFor },
     { code: testBody("await vi.waitFor(() => {})"), errors: waitFor },
     {

@@ -9,6 +9,11 @@ const options = [{ maxTimeoutMs: 2000 }]
 
 ruleTester().run("no-flake-masking", noFlakeMasking, {
   valid: [
+    `${config}configure({ test: { retry: process.env.CI ? 0 : undefined } })`,
+    'import { it } from "@effect/vitest"; function run(it) { it.flakyTest(task) }',
+    'import { flakyTest } from "other"; flakyTest(task)',
+    'import { it } from "@effect/vitest"; it.prop("x", { retry: 1 }, fn)',
+
     `${vitest}it("x", { retry: 0, timeout: 10_000, repeats: 2 }, fn)`,
     `${vitest}test("x", fn, 5000); vi.setConfig({ retry: { count: 0 } })`,
     `${vitest}test.each({ retry: 3 }, { timeout: 99999 })("x", fn)`,
@@ -28,6 +33,27 @@ ruleTester().run("no-flake-masking", noFlakeMasking, {
     { code: 'it("x", fn, 2000)', options },
   ],
   invalid: [
+    {
+      code: `${config}configure({ test: { retry: process.env.CI ? 2 : 0 } })`,
+      errors: [retry],
+    },
+    {
+      code: 'import { it as spec } from "@effect/vitest"; spec.flakyTest(task)',
+      errors: [retry],
+    },
+    {
+      code: 'import { flakyTest as retry } from "@effect/vitest"; retry(task)',
+      errors: [retry],
+    },
+    {
+      code: 'import * as v from "@effect/vitest"; v.it.prop("x", data, fn, { retry: 3 })',
+      errors: [retry],
+    },
+    {
+      code: 'import { mergeConfig } from "vitest/config"; mergeConfig(base, { test: { retry: 2 } })',
+      errors: [retry],
+    },
+
     {
       code: `${vitest}it("x", { retry: 1, timeout: 10_001 }, fn)`,
       errors: [retry, timeout],
