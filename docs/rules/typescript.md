@@ -7,7 +7,7 @@ In `typescript()`: always on, in every entry.
 | Rule | Description |
 | --- | --- |
 | [`explicit-return-types`](#dahaleeztypescriptexplicit-return-types) | Require an explicit return type on exported functions, except components (a function returning JSX) and functions returning Effect code (an Effect, Layer, Stream, Schema or other `~effect/` type), whose inferred types carry the contract. |
-| [`max-cognitive-complexity`](#dahaleeztypescriptmax-cognitive-complexity) | Limit each function's cognitive complexity: an `if`, `switch`, loop, `catch` or ternary costs a point plus one per enclosing structure, an `else` or a run of `&&`/`\|\|` a flat point, and `??` nothing. |
+| [`max-cognitive-complexity`](#dahaleeztypescriptmax-cognitive-complexity) | Limit cognitive complexity per function body. Branches and loops cost one point plus nesting. Each else, else-if, labeled jump or run of like boolean operators costs one. Skip generated files. |
 | [`no-array-callback-reference`](#dahaleeztypescriptno-array-callback-reference) | Disallow passing a function reference to an array callback method, which also receives the index and the array (`["1", "2"].map(parseInt)`). |
 | [`no-array-filter-map`](#dahaleeztypescriptno-array-filter-map) | Disallow an array `filter` and `map` run back to back, which walks the array twice and allocates an intermediate array. |
 | [`no-array-for-each`](#dahaleeztypescriptno-array-for-each) | Disallow `Array#forEach`; Effect's `forEach` helpers and, with types, non-array receivers such as `Map` are allowed. |
@@ -52,7 +52,7 @@ Require an explicit return type on exported functions, except components (a func
 
 ## `@dahaleez/typescript/max-cognitive-complexity`
 
-Limit each function's cognitive complexity: an `if`, `switch`, loop, `catch` or ternary costs a point plus one per enclosing structure, an `else` or a run of `&&`/`||` a flat point, and `??` nothing.
+Limit cognitive complexity per function body. Branches and loops cost one point plus nesting. Each else, else-if, labeled jump or run of like boolean operators costs one. Skip generated files.
 
 - **Default:** on
 - **Type information:** not needed

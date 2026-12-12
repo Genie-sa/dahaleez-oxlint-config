@@ -1,6 +1,6 @@
 import { composeModules, offIn } from "../lib/compose.ts"
 import type { Composed } from "../lib/compose.ts"
-import type { EntryConfig, ModuleManifest } from "../lib/types.ts"
+import type { EntryConfig, ModuleManifest, RuleMap } from "../lib/types.ts"
 import { typescriptManifest } from "../modules/typescript/manifest.ts"
 import { vitestManifest } from "../modules/vitest/manifest.ts"
 import {
@@ -18,6 +18,11 @@ import {
 } from "./rules/typescript.ts"
 
 export interface TypescriptOptions {
+  /** Per-function limits. Each defaults to 20. Set either check to false to disable it. */
+  readonly complexity?: {
+    readonly cognitive?: number | false
+    readonly cyclomatic?: number | false
+  }
   /** `@dahaleez/vitest` rules and the built-in `vitest/*` set. Detected from `vitest` or `@effect/vitest`. */
   readonly vitest?: boolean
   /** Report TypeScript errors in the lint run, through tsrs. Defaults to `true`. */
@@ -28,6 +33,19 @@ export const TYPESCRIPT_MODULES: ReadonlyArray<ModuleManifest> = [
   typescriptManifest,
   vitestManifest,
 ]
+
+const complexityRules = (limits: TypescriptOptions["complexity"]): RuleMap => {
+  const rules: RuleMap = {}
+  if (limits?.cognitive !== undefined) {
+    rules["@dahaleez/typescript/max-cognitive-complexity"] =
+      limits.cognitive === false ? "off" : ["error", limits.cognitive]
+  }
+  if (limits?.cyclomatic !== undefined) {
+    rules["eslint/complexity"] =
+      limits.cyclomatic === false ? "off" : ["error", limits.cyclomatic]
+  }
+  return rules
+}
 
 /** Combine the base with the config an entry's own modules contribute. */
 export const withBase = (
@@ -65,7 +83,12 @@ export const withBase = (
       typeCheck: options.typeCheck ?? true,
       reportUnusedDisableDirectives: "error",
     },
-    rules: { ...TYPESCRIPT_BASE_RULES, ...base.rules, ...extra.rules },
+    rules: {
+      ...TYPESCRIPT_BASE_RULES,
+      ...base.rules,
+      ...extra.rules,
+      ...complexityRules(options.complexity),
+    },
     overrides: [
       ...offIn(TYPESCRIPT_FILES, OFF_IN_TYPESCRIPT_FILES),
       ...offIn(JAVASCRIPT_FILES, OFF_IN_JAVASCRIPT_FILES),

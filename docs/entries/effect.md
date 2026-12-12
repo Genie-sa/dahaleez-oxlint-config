@@ -10,6 +10,7 @@ Every native oxlint rule `effect()` decides, with its setting.
 | --- | --- |
 | `eslint/array-callback-return` | `"error"` |
 | `eslint/block-scoped-var` | `"error"` |
+| `eslint/complexity` | `["error",20]` |
 | `eslint/constructor-super` | `"error"` |
 | `eslint/curly` | `["error","all"]` |
 | `eslint/default-case-last` | `"error"` |
