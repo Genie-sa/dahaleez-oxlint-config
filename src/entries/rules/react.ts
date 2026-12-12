@@ -24,7 +24,7 @@ const REACT_COMPILER_RULES: RuleMap = {
  * `@dahaleez/use-effect` reports the same positions and names the refactor,
  * so the native rule that only names the symptom stays off.
  * `react/set-state-in-effect` stays on: it also covers `useLayoutEffect`,
- * which the vendored rules skip.
+ * which these rules skip.
  */
 const COVERED_BY_USE_EFFECT_RULES: RuleMap = {
   "react/no-deriving-state-in-effects": "off",
@@ -41,19 +41,6 @@ const COVERED_BY_NO_MANUAL_MEMO: RuleMap = {
   "react/preserve-manual-memoization": "off",
   "react/use-memo": "off",
   "react/void-use-memo": "off",
-}
-
-/** The nine rules of eslint-plugin-react-you-might-not-need-an-effect, vendored as `@dahaleez/use-effect`. */
-export const USE_EFFECT_RULES: RuleMap = {
-  "@dahaleez/use-effect/no-adjust-state-on-prop-change": "error",
-  "@dahaleez/use-effect/no-chain-state-updates": "error",
-  "@dahaleez/use-effect/no-derived-state": "error",
-  "@dahaleez/use-effect/no-event-handler": "error",
-  "@dahaleez/use-effect/no-external-store-subscription": "error",
-  "@dahaleez/use-effect/no-initialize-state": "error",
-  "@dahaleez/use-effect/no-pass-data-to-parent": "error",
-  "@dahaleez/use-effect/no-pass-live-state-to-parent": "error",
-  "@dahaleez/use-effect/no-reset-all-state-on-prop-change": "error",
 }
 
 /**

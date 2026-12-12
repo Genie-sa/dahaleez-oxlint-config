@@ -8,7 +8,12 @@ import {
   walk,
 } from "../../../lib/ast.ts"
 import type { FunctionNode } from "../../../lib/ast.ts"
-import { constValue, isGlobalNamed, variableOf } from "../../../lib/scope.ts"
+import {
+  constValue,
+  functionOf,
+  isGlobalNamed,
+  variableOf,
+} from "../../../lib/scope.ts"
 
 const GLOBAL_OBJECTS: ReadonlyArray<string> = ["window", "globalThis", "self"]
 
@@ -49,21 +54,6 @@ export const referenceKey = (
     return `@${definition.name.range[0]}`
   }
   return GLOBAL_OBJECTS.includes(value.name) ? "window" : value.name
-}
-
-const functionOf = (
-  context: Context,
-  node: ESTree.Node
-): FunctionNode | undefined => {
-  const value = unwrapChain(constValue(context, unwrapChain(node)))
-  if (isFunctionNode(value)) {
-    return value
-  }
-  const declaration =
-    value.type === "Identifier"
-      ? variableOf(context, value)?.defs[0]?.node
-      : undefined
-  return declaration?.type === "FunctionDeclaration" ? declaration : undefined
 }
 
 interface EffectCalls {

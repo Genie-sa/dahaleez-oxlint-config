@@ -4,11 +4,7 @@ import { dirname, join, resolve } from "node:path"
 import type { Plugin, Rule } from "@oxlint/plugins"
 
 import { effect, EFFECT_MODULES } from "../dist/entries/effect.js"
-import {
-  react,
-  REACT_MODULES,
-  USE_EFFECT_PLUGIN,
-} from "../dist/entries/react.js"
+import { react, REACT_MODULES } from "../dist/entries/react.js"
 import { typescript, TYPESCRIPT_MODULES } from "../dist/entries/typescript.js"
 import type {
   ModuleManifest,
@@ -217,36 +213,6 @@ const entryDoc = (name: string, config: OxlintConfig): string => {
   return `${lines.join("\n")}\n`
 }
 
-const USE_EFFECT_NAME = "@dahaleez/use-effect"
-
-const useEffectDoc = async (): Promise<string> => {
-  const specifier =
-    typeof USE_EFFECT_PLUGIN === "string"
-      ? USE_EFFECT_PLUGIN
-      : USE_EFFECT_PLUGIN.specifier
-  const plugin = await importPlugin(specifier)
-  const lines = [
-    GENERATED,
-    "",
-    `# \`${USE_EFFECT_NAME}\``,
-    "",
-    "In `react()`: always on. Vendored [eslint-plugin-react-you-might-not-need-an-effect](https://github.com/NickvanDyke/eslint-plugin-react-you-might-not-need-an-effect); each rule links to the React docs section it enforces.",
-    "",
-    "| Rule | Description |",
-    "| --- | --- |",
-  ]
-  for (const [name, rule] of Object.entries(plugin.rules).toSorted(([a], [b]) =>
-    byText(a, b)
-  )) {
-    const description = rule.meta?.docs?.description ?? ""
-    const url = rule.meta?.docs?.url
-    lines.push(
-      `| \`${USE_EFFECT_NAME}/${name}\` | ${description.replaceAll("|", String.raw`\|`)}${url === undefined ? "" : ` [Why](${url})`} |`
-    )
-  }
-  return `${lines.join("\n")}\n`
-}
-
 const indexDoc = (): string => {
   const lines = [
     GENERATED,
@@ -264,12 +230,7 @@ const indexDoc = (): string => {
       `| [\`${manifest.name}\`](rules/${shortName(manifest)}.md) | \`${entry}\` | ${manifest.enabledWhen} | ${count} |`
     )
   }
-  lines.push(
-    `| [\`${USE_EFFECT_NAME}\`](rules/use-effect.md) | \`react()\` | always on via \`react()\` | vendored |`,
-    "",
-    "Native rules per entry:",
-    ""
-  )
+  lines.push("", "Native rules per entry:", "")
   for (const [name] of ENTRIES) {
     lines.push(`- [\`${name}()\`](entries/${name}.md)`)
   }
@@ -278,7 +239,6 @@ const indexDoc = (): string => {
 
 const outputs = async (): Promise<ReadonlyMap<string, string>> => {
   const files = new Map<string, string>([["docs/README.md", indexDoc()]])
-  files.set("docs/rules/use-effect.md", await useEffectDoc())
   const moduleDocs = await Promise.all(
     MODULES.map(async ([entry, manifest]) => {
       const contents = await moduleDoc(entry, manifest)

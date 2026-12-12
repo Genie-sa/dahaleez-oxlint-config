@@ -2,16 +2,88 @@
 
 # `@dahaleez/use-effect`
 
-In `react()`: always on. Vendored [eslint-plugin-react-you-might-not-need-an-effect](https://github.com/NickvanDyke/eslint-plugin-react-you-might-not-need-an-effect); each rule links to the React docs section it enforces.
+In `react()`: always on via `react()`.
 
 | Rule | Description |
 | --- | --- |
-| `@dahaleez/use-effect/no-adjust-state-on-prop-change` | Disallow adjusting state in an effect when a prop changes. [Why](https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes) |
-| `@dahaleez/use-effect/no-chain-state-updates` | Disallow chaining state changes in an effect. [Why](https://react.dev/learn/you-might-not-need-an-effect#chains-of-computations) |
-| `@dahaleez/use-effect/no-derived-state` | Disallow storing derived state in an effect. [Why](https://react.dev/learn/you-might-not-need-an-effect#updating-state-based-on-props-or-state) |
-| `@dahaleez/use-effect/no-event-handler` | Disallow using state and an effect as an event handler. [Why](https://react.dev/learn/you-might-not-need-an-effect#sharing-logic-between-event-handlers) |
-| `@dahaleez/use-effect/no-external-store-subscription` | Disallow subscribing to an external store in an effect. [Why](https://react.dev/learn/you-might-not-need-an-effect#subscribing-to-an-external-store) |
-| `@dahaleez/use-effect/no-initialize-state` | Disallow initializing state in an effect. [Why](https://tkdodo.eu/blog/avoiding-hydration-mismatches-with-use-sync-external-store) |
-| `@dahaleez/use-effect/no-pass-data-to-parent` | Disallow passing data to parents in an effect. [Why](https://react.dev/learn/you-might-not-need-an-effect#passing-data-to-the-parent) |
-| `@dahaleez/use-effect/no-pass-live-state-to-parent` | Disallow passing live state to parents in an effect. [Why](https://react.dev/learn/you-might-not-need-an-effect#notifying-parent-components-about-state-changes) |
-| `@dahaleez/use-effect/no-reset-all-state-on-prop-change` | Disallow resetting all state in an effect when a prop changes. [Why](https://react.dev/learn/you-might-not-need-an-effect#resetting-all-state-when-a-prop-changes) |
+| [`no-adjust-state-on-prop-change`](#dahaleezuse-effectno-adjust-state-on-prop-change) | Disallow adjusting state in an effect when a prop changes. |
+| [`no-chain-state-updates`](#dahaleezuse-effectno-chain-state-updates) | Disallow chaining state updates through effects. |
+| [`no-derived-state`](#dahaleezuse-effectno-derived-state) | Disallow storing values derived from props or state in an effect. |
+| [`no-event-handler`](#dahaleezuse-effectno-event-handler) | Disallow using an effect to handle an event signaled by a prop or state flag. |
+| [`no-external-store-subscription`](#dahaleezuse-effectno-external-store-subscription) | Disallow copying an external store subscription into React state in an effect. |
+| [`no-initialize-state`](#dahaleezuse-effectno-initialize-state) | Disallow initializing state in an effect that only runs on mount. |
+| [`no-pass-data-to-parent`](#dahaleezuse-effectno-pass-data-to-parent) | Disallow passing data obtained by a component or hook to its parent in an effect. |
+| [`no-pass-live-state-to-parent`](#dahaleezuse-effectno-pass-live-state-to-parent) | Disallow notifying a parent about local state through an effect. |
+| [`no-reset-all-state-on-prop-change`](#dahaleezuse-effectno-reset-all-state-on-prop-change) | Disallow resetting all component state in an effect when a prop changes. |
+
+## `@dahaleez/use-effect/no-adjust-state-on-prop-change`
+
+Disallow adjusting state in an effect when a prop changes.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/use-effect/no-chain-state-updates`
+
+Disallow chaining state updates through effects.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/use-effect/no-derived-state`
+
+Disallow storing values derived from props or state in an effect.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/use-effect/no-event-handler`
+
+Disallow using an effect to handle an event signaled by a prop or state flag.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/use-effect/no-external-store-subscription`
+
+Disallow copying an external store subscription into React state in an effect.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/use-effect/no-initialize-state`
+
+Disallow initializing state in an effect that only runs on mount.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/use-effect/no-pass-data-to-parent`
+
+Disallow passing data obtained by a component or hook to its parent in an effect.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/use-effect/no-pass-live-state-to-parent`
+
+Disallow notifying a parent about local state through an effect.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+## `@dahaleez/use-effect/no-reset-all-state-on-prop-change`
+
+Disallow resetting all component state in an effect when a prop changes.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
