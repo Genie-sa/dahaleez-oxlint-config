@@ -65,7 +65,7 @@ Effect.
 ## Rules
 
 - 410 rules with `typescript()`, 548 with `react()` and 471 with `effect()`,
-  counted with every library module on. 128 of them are custom rules.
+  counted with every library module on. 137 of them are custom rules.
 - The lint run also reports TypeScript compiler errors.
 - Each entry turns off a few rules in test files, config files, `.d.ts`
   files and JavaScript files, where those rules do not fit.

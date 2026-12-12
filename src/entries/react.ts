@@ -10,13 +10,13 @@ import { i18nManifest } from "../modules/i18n/manifest.ts"
 import { queryManifest } from "../modules/query/manifest.ts"
 import { reactManifest } from "../modules/react/manifest.ts"
 import { tailwindManifest } from "../modules/tailwind/manifest.ts"
+import { useEffectManifest } from "../modules/use-effect/manifest.ts"
 import {
   OFF_IN_COMPONENT_FILES,
   OFF_IN_ROUTE_FILES,
   REACT_BASE_RULES,
   renderIdentityRules,
   ROUTE_FILES,
-  USE_EFFECT_RULES,
 } from "./rules/react.ts"
 import { withBase } from "./typescript.ts"
 import type { TypescriptOptions } from "./typescript.ts"
@@ -38,21 +38,16 @@ export interface ReactOptions extends TypescriptOptions {
 
 export const REACT_MODULES: ReadonlyArray<ModuleManifest> = [
   reactManifest,
+  useEffectManifest,
   queryManifest,
   tailwindManifest,
   i18nManifest,
 ]
 
-/**
- * eslint-plugin-react-you-might-not-need-an-effect, vendored at the package
- * root because the npm package pulls in all of ESLint as a peer. See
- * `vendor/react-use-effect/README.md`.
- */
+/** Kept for consumers that register this plugin separately from the preset. */
 export const USE_EFFECT_PLUGIN: JsPluginEntry = {
-  name: "@dahaleez/use-effect",
-  specifier: fileURLToPath(
-    new URL("../../vendor/react-use-effect/index.mjs", import.meta.url)
-  ),
+  name: useEffectManifest.name,
+  specifier: fileURLToPath(useEffectManifest.plugin),
 }
 
 /**
@@ -72,7 +67,6 @@ export const react = (options: ReactOptions = {}): EntryConfig => {
     rules: {
       ...REACT_BASE_RULES,
       ...renderIdentityRules(options.reactCompiler ?? true),
-      ...USE_EFFECT_RULES,
       ...composed.rules,
     },
     overrides: [
@@ -84,6 +78,5 @@ export const react = (options: ReactOptions = {}): EntryConfig => {
   return {
     ...config,
     env: { ...config.env, browser: true },
-    jsPlugins: [...(config.jsPlugins ?? []), USE_EFFECT_PLUGIN],
   }
 }

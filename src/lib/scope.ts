@@ -1,6 +1,7 @@
 import type { Context, ESTree, Scope, Variable } from "@oxlint/plugins"
 
-import { unwrapExpression } from "./ast.ts"
+import { isFunctionNode, unwrapChain, unwrapExpression } from "./ast.ts"
+import type { FunctionNode } from "./ast.ts"
 
 type NamedNode = ESTree.Node & { readonly name: string }
 
@@ -76,6 +77,22 @@ export const constValue = <Input extends ESTree.Node>(
   return (
     (variable === undefined ? undefined : constInitializerOf(variable)) ?? node
   )
+}
+
+/** Resolve an inline callback, a local const function or a function declaration at its use site. */
+export const functionOf = (
+  context: Context,
+  node: ESTree.Node
+): FunctionNode | undefined => {
+  const value = unwrapChain(constValue(context, unwrapChain(node)))
+  if (isFunctionNode(value)) {
+    return value
+  }
+  const declaration =
+    value.type === "Identifier"
+      ? variableOf(context, value)?.defs[0]?.node
+      : undefined
+  return declaration?.type === "FunctionDeclaration" ? declaration : undefined
 }
 
 export const isReassigned = (variable: Variable): boolean =>
