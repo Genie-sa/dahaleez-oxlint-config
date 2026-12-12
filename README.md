@@ -64,8 +64,8 @@ Effect.
 
 ## Rules
 
-- 410 rules with `typescript()`, 548 with `react()` and 471 with `effect()`,
-  counted with every library module on. 137 of them are custom rules.
+- 410 rules with `typescript()`, 548 with `react()` and 475 with `effect()`,
+  counted with every library module on. 141 of them are custom rules.
 - The lint run also reports TypeScript compiler errors.
 - Each entry turns off a few rules in test files, config files, `.d.ts`
   files and JavaScript files, where those rules do not fit.
@@ -125,6 +125,7 @@ react({
 })
 
 effect({
+  ui: true, // check Effect UI components and test harnesses (default: true)
   // Files that start the program. Running Effects is allowed here.
   // Default: **/main.{ts,mts,cts,tsx}, **/bin/** and **/scripts/**
   roots: ["src/main.ts"],
@@ -132,6 +133,21 @@ effect({
   promiseZones: ["src/routes/**"],
 })
 ```
+
+### Effect UI
+
+`effect()` includes [four Effect UI rules](docs/rules/effect-ui.md). They
+recognize Effect UI imports and use `tsrs` for component definitions and
+element builders from other files. No separate UI package is needed.
+
+- Give a stateless component a `Schema.Null` model and return `null` from `init`.
+- Render optional children with `visible && child`. Use a boolean condition.
+- Leave a blank line between update handlers. `oxlint --fix` inserts one
+  between consecutive lines when there are no intervening comments.
+- Name yielded test harnesses `story`, `scene` or `play`. A prefix such as
+  `guestScene` distinguishes multiple harnesses of the same kind.
+
+Use `effect({ ui: false })` to disable just this group.
 
 For a faster local run, set `DAHALEEZ_TYPE_AWARE=0`. The custom rules then
 skip type information and check syntax only.
