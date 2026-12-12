@@ -63,7 +63,7 @@
   ],
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
-    "typecheck": "pnpm build && tsc -p tsconfig.json --noEmit",
+    "typecheck": "pnpm build && effect-tsgo tsrs -p tsconfig.json --noEmit",
     "test": "pnpm build && vitest run",
     "test:watch": "vitest",
     "lint": "pnpm build && oxlint",
@@ -92,8 +92,9 @@
     "@oxlint/plugins": "^1.97.0"
   },
   "devDependencies": {
-    "@changesets/cli": "^3.1.0",
-    "@types/node": "^22.20.8",
+    "@changesets/cli": "^3.2.0",
+    "@effect/tsgo": "0.77.1",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "effect": "4.2.1",
     "oxfmt": "0.82.0",

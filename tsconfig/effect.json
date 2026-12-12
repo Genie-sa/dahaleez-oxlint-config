@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "display": "dahaleez Effect diagnostics",
+  "compilerOptions": {
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "diagnostics": true,
+        "ignoreEffectWarningsInTscExitCode": false,
+        "ignoreEffectErrorsInTscExitCode": false,
+        "ignoreEffectSuggestionsInTscExitCode": true,
+        "diagnosticSeverity": {
+          "anyUnknownInErrorContext": "error",
+          "unsafeEffectTypeAssertion": "error",
+          "floatingEffectInVitest": "error",
+          "leakingRequirements": "error",
+          "layerMergeAllWithDependencies": "error",
+          "returnEffectInGen": "error",
+          "promiseInEffectSuccess": "error"
+        }
+      }
+    ]
+  }
+}
