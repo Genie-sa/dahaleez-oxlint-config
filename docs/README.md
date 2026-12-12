@@ -5,7 +5,7 @@
 | Module | Entry | On when | Rules |
 | --- | --- | --- | --- |
 | [`@dahaleez/typescript`](rules/typescript.md) | `typescript()` | always on, in every entry | 34 |
-| [`@dahaleez/vitest`](rules/vitest.md) | `typescript()` | auto-enabled when `vitest` is a dependency | 39 |
+| [`@dahaleez/vitest`](rules/vitest.md) | `typescript()` | auto-enabled when `vitest` or `@effect/vitest` is a dependency | 41 |
 | [`@dahaleez/react`](rules/react.md) | `react()` | always on via `react()` | 17 |
 | [`@dahaleez/use-effect`](rules/use-effect.md) | `react()` | always on via `react()` | 9 |
 | [`@dahaleez/query`](rules/query.md) | `react()` | auto-enabled when `@tanstack/react-query` is a dependency | 11 |

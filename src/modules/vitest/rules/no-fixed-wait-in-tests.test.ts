@@ -12,6 +12,19 @@ const wait = (kind: string) => ({
 ruleTester("ts").run("no-fixed-wait-in-tests", noFixedWaitInTests, {
   valid: [
     {
+      code: `${vitest}it("x", async () => { const scheduler = queue; await scheduler.wait(event) })`,
+    },
+    {
+      code: `${vitest}it("x", async () => { vi.useFakeTimers(); const done = new Promise(r => setTimeout(r, 5)); vi.advanceTimersByTime(5); await done })`,
+    },
+    {
+      code: `${vitest}it("x", () => new Promise(r => setTimeout(r => r(), 5)))`,
+    },
+    {
+      code: 'import { it } from "@effect/vitest"; const Effect = other; it.live("x", () => Effect.sleep(200))',
+    },
+
+    {
       name: "fake timers",
       code: `${vitest}it("ticks", async () => { vi.useFakeTimers(); await vi.advanceTimersByTimeAsync(100); expect(1).toBe(1) })`,
     },
@@ -45,6 +58,31 @@ ruleTester("ts").run("no-fixed-wait-in-tests", noFixedWaitInTests, {
     },
   ].map((test) => ({ ...test, filename })),
   invalid: [
+    {
+      code: `${vitest}it("x", async () => { await scheduler.wait(ms) })`,
+      errors: [wait("a sleep helper")],
+    },
+    {
+      code: `${vitest}import { scheduler as clock } from "node:timers/promises"; it("x", async () => { await clock.wait(ms) })`,
+      errors: [wait("a sleep helper")],
+    },
+    {
+      code: 'import { it as check } from "@effect/vitest"; import { Effect as Fx } from "effect"; check.live("x", () => Fx.gen(function* () { yield* Fx.sleep("1 second") }))',
+      errors: [{ messageId: "liveSleep" }],
+    },
+    {
+      code: `${vitest}it("x", () => new Promise(done => window.setTimeout(() => done(), 5)))`,
+      errors: [wait("a Promise settled by setTimeout")],
+    },
+    {
+      code: `${vitest}it("x", () => { vi.useFakeTimers(); vi.useRealTimers(); return new Promise(r => setTimeout(r, 5)) })`,
+      errors: [wait("a Promise settled by setTimeout")],
+    },
+    {
+      code: `${vitest}it("x", async () => { await Bun.sleep(ms) })`,
+      errors: [wait("a sleep helper")],
+    },
+
     {
       code: `${vitest}it("x", async () => { await new Promise((resolve) => setTimeout(resolve, 50)) })`,
       errors: [wait("a Promise settled by setTimeout")],

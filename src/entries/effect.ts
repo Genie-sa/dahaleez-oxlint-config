@@ -3,6 +3,7 @@ import { isEnabled } from "../lib/detect.ts"
 import type { EntryConfig, ModuleManifest, RuleMap } from "../lib/types.ts"
 import { effectUiManifest } from "../modules/effect-ui/manifest.ts"
 import { effectManifest } from "../modules/effect/manifest.ts"
+import { vitestManifest } from "../modules/vitest/manifest.ts"
 import { withBase } from "./typescript.ts"
 import type { TypescriptOptions } from "./typescript.ts"
 
@@ -77,7 +78,7 @@ const VITEST_EFFECT_RULES: RuleMap = {
  */
 export const effect = (options: EffectOptions = {}): EntryConfig => {
   const composed = composeModules(EFFECT_MODULES, { ui: options.ui })
-  const vitest = isEnabled(options.vitest, ["vitest"])
+  const vitest = isEnabled(options.vitest, vitestManifest.packages)
   return withBase(options, {
     plugins: composed.plugins,
     jsPlugins: composed.jsPlugins,

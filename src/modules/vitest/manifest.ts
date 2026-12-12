@@ -1,20 +1,28 @@
 import { defineManifest } from "../../lib/compose.ts"
 import type { ModuleManifest } from "../../lib/types.ts"
 
+export const DEFAULT_MAX_TIMEOUT_MS = 10_000
+
 export const vitestManifest: ModuleManifest<
   | "no-fixed-wait-in-tests"
   | "no-flake-masking"
+  | "no-flake-masking-timeout"
+  | "no-test-doubles"
   | "no-test-exports"
   | "no-unsignaled-poll"
 > = defineManifest({
   name: "@dahaleez/vitest",
   plugin: new URL("./plugin.js", import.meta.url).href,
-  packages: ["vitest"],
+  packages: ["vitest", "@effect/vitest"],
   option: "vitest",
-  enabledWhen: "auto-enabled when `vitest` is a dependency",
+  enabledWhen: "auto-enabled when `vitest` or `@effect/vitest` is a dependency",
   rules: {
     "no-fixed-wait-in-tests": {},
     "no-flake-masking": {},
+    "no-flake-masking-timeout": {
+      setting: ["error", { coveredAboveMs: DEFAULT_MAX_TIMEOUT_MS }],
+    },
+    "no-test-doubles": {},
     "no-test-exports": {},
     "no-unsignaled-poll": {},
   },

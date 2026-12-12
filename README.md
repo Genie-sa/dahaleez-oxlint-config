@@ -64,8 +64,8 @@ Effect.
 
 ## Rules
 
-- 410 rules with `typescript()`, 548 with `react()` and 475 with `effect()`,
-  counted with every library module on. 141 of them are custom rules.
+- 412 rules with `typescript()`, 550 with `react()` and 477 with `effect()`,
+  counted with every library module on. 143 of them are custom rules.
 - The lint run also reports TypeScript compiler errors.
 - Each entry turns off a few rules in test files, config files, `.d.ts`
   files and JavaScript files, where those rules do not fit.
@@ -98,7 +98,7 @@ library is in your `package.json`.
 
 | Module | Entry | Turns on with |
 | --- | --- | --- |
-| `@dahaleez/vitest` | all | `vitest` |
+| `@dahaleez/vitest` | all | `vitest` or `@effect/vitest` |
 | `@dahaleez/query` | `react()` | `@tanstack/react-query` |
 | `@dahaleez/tailwind` | `react()` | `tailwindcss` |
 | `@dahaleez/i18n` | `react()` | i18next, Lingui, react-intl, use-intl, next-intl or Paraglide |
@@ -133,6 +133,41 @@ effect({
   promiseZones: ["src/routes/**"],
 })
 ```
+
+### Vitest
+
+All three presets enable the [Vitest rules](docs/rules/vitest.md) when
+your project declares `vitest` or `@effect/vitest`. Pass `vitest: false`
+to disable the group. All five checks below report errors by default.
+
+| Rule under `@dahaleez/vitest/` | What it flags |
+| --- | --- |
+| `no-fixed-wait-in-tests` | Fixed sleeps, including `Effect.sleep` in live tests |
+| `no-flake-masking` | Positive retries, `flakyTest` and timeouts above 10,000 ms |
+| `no-flake-masking-timeout` | Other explicit test, hook and config timeouts, including computed values |
+| `no-test-doubles` | Implemented mocks, global API and prototype replacements, and `Layer.mock` |
+| `no-unsignaled-poll` | Ineffective polls, repeated scheduler yields and polling spies or request counts |
+
+An empty `vi.fn()` or a `vi.spyOn()` that observes the real implementation
+is fine. Await the operation that produces the call before asserting on the
+spy. Use `recorderNames` on `no-unsignaled-poll` to replace the default list
+of request and call logs.
+
+To change the timeout limit, keep both values equal so each timeout gets
+one diagnostic. For example, set these entries in `rules` for a 5-second limit.
+
+```ts
+export default defineConfig({
+  extends: [typescript()],
+  env: typescript().env,
+  rules: {
+    "@dahaleez/vitest/no-flake-masking": ["error", { maxTimeoutMs: 5000 }],
+    "@dahaleez/vitest/no-flake-masking-timeout": ["error", { coveredAboveMs: 5000 }],
+  },
+})
+```
+
+Set `no-flake-masking-timeout` to `"off"` to check only the upper limit.
 
 ### Effect UI
 
@@ -170,10 +205,6 @@ export default defineConfig({
 The example opts into banning whole-module mocks and limits blank-line
 checks to the module body. By default, spacing checks also run inside blocks.
 Run `oxlint --fix` to insert missing blank lines.
-
-With Vitest enabled, `@dahaleez/vitest/no-flake-masking` flags positive retry
-counts and test or hook timeouts above 10,000 ms. To change the limit, set
-the rule to `["error", { maxTimeoutMs: 5000 }]`.
 
 To change a rule for some files only, add an `overrides` entry. For example,
 `no-console` applies everywhere, so allow it in scripts:

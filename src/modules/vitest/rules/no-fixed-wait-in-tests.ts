@@ -2,6 +2,7 @@ import { defineRule } from "@oxlint/plugins"
 import type { Context, ESTree, Rule } from "@oxlint/plugins"
 
 import {
+  ancestors,
   isFunctionNode,
   memberPropertyName,
   unwrapExpression,
@@ -9,8 +10,10 @@ import {
 import type { FunctionNode } from "../../../lib/ast.ts"
 import { effectRef } from "../../../lib/effect-imports.ts"
 import { importedMember } from "../../../lib/imports.ts"
-import { constInitializer, isGlobalNamed } from "../../../lib/scope.ts"
+import { isGlobalNamed, variableOf } from "../../../lib/scope.ts"
 import { importsVitest, isInsideGlobalTest } from "../internal/test-files.ts"
+import { numberValue } from "../internal/test-options.ts"
+import { localValue, viMethod, vitestName } from "../internal/vitest-api.ts"
 
 const TIMER_PROMISES: ReadonlySet<string> = new Set([
   "timers/promises",
@@ -35,7 +38,8 @@ const isCallbackTimer = (context: Context, callee: ESTree.Node): boolean => {
   if (
     unwrapped.type === "MemberExpression" &&
     memberPropertyName(unwrapped) === "setTimeout" &&
-    isGlobalNamed(context, unwrapped.object, "globalThis")
+    (isGlobalNamed(context, unwrapped.object, "globalThis") ||
+      isGlobalNamed(context, unwrapped.object, "window"))
   ) {
     return true
   }
@@ -71,29 +75,72 @@ const isTimerPromise = (
   const [resolve] = executor.params
   const settled = soleExpression(executor)
   const [settler] = settled?.type === "CallExpression" ? settled.arguments : []
+  const handler = isFunctionNode(settler) ? soleExpression(settler) : undefined
+  const callback = handler?.type === "CallExpression" ? handler.callee : settler
   return (
     resolve?.type === "Identifier" &&
     settled?.type === "CallExpression" &&
     isCallbackTimer(context, settled.callee) &&
-    settler?.type === "Identifier" &&
-    settler.name === resolve.name
+    callback?.type === "Identifier" &&
+    callback.name === resolve.name &&
+    variableOf(context, callback) === variableOf(context, resolve)
   )
 }
 
-const isNumeric = (
-  context: Context,
-  node: ESTree.Node | undefined
-): boolean => {
-  if (node === undefined || node.type === "SpreadElement") {
+/** A direct fake-clock setup in this block controls the timer until real timers are restored. */
+const hasFakeClock = (context: Context, node: ESTree.Node): boolean => {
+  let statement = node
+  for (const parent of ancestors(node)) {
+    if (isFunctionNode(parent)) {
+      return false
+    }
+    if (parent.type === "BlockStatement" || parent.type === "Program") {
+      const last = parent.body.findLast((step) => {
+        if (
+          step.end > statement.start ||
+          step.type !== "ExpressionStatement" ||
+          step.expression.type !== "CallExpression"
+        ) {
+          return false
+        }
+        const method = viMethod(context, step.expression.callee)
+        return method === "useFakeTimers" || method === "useRealTimers"
+      })
+      if (
+        last?.type === "ExpressionStatement" &&
+        last.expression.type === "CallExpression"
+      ) {
+        return (
+          viMethod(context, last.expression.callee) === "useFakeTimers" &&
+          last.expression.arguments.length === 0
+        )
+      }
+    }
+    statement = parent
+  }
+  return false
+}
+
+const liveSleep = (context: Context, call: ESTree.CallExpression): boolean => {
+  const ref = effectRef(context, call.callee)
+  if (ref?.module !== "Effect" || ref.member !== "sleep") {
     return false
   }
-  const value = unwrapExpression(node)
-  if (value.type === "Literal") {
-    return typeof value.value === "number"
+  for (const parent of ancestors(call)) {
+    if (parent.type !== "CallExpression") {
+      continue
+    }
+    let callee = localValue(context, parent.callee)
+    while (callee.type === "MemberExpression") {
+      const name = memberPropertyName(callee)
+      if (name === "live" || name === "scopedLive") {
+        const runner = vitestName(context, callee.object)
+        return runner === "it" || runner === "test"
+      }
+      callee = callee.object
+    }
   }
-  const initializer =
-    value.type === "Identifier" ? constInitializer(context, value) : undefined
-  return initializer !== undefined && isNumeric(context, initializer)
+  return false
 }
 
 /** `await sleep(100)`, `await delay(50)`: a sleep helper by name, given a duration, waited on. */
@@ -104,11 +151,19 @@ const isAwaitedSleep = (
   const callee = unwrapExpression(call.callee)
   const name =
     callee.type === "Identifier" ? callee.name : memberPropertyName(callee)
+  const [duration] = call.arguments
   return (
     name !== undefined &&
     SLEEP_NAMES.has(name) &&
     effectRef(context, callee) === undefined &&
-    isNumeric(context, call.arguments[0]) &&
+    duration !== undefined &&
+    (numberValue(context, duration) !== undefined ||
+      (callee.type === "MemberExpression" &&
+        ((name === "sleep" && isGlobalNamed(context, callee.object, "Bun")) ||
+          (name === "wait" &&
+            (isGlobalNamed(context, callee.object, "scheduler") ||
+              importedMember(context, callee.object, TIMER_PROMISES) ===
+                "scheduler"))))) &&
     unwrapExpression(call.parent).type === "AwaitExpression"
   )
 }
@@ -124,10 +179,12 @@ export const noFixedWaitInTests: Rule = defineRule({
     type: "problem",
     docs: {
       description:
-        "Disallow fixed waits in vitest tests: a Promise only `setTimeout` settles, `setTimeout` from `node:timers/promises`, an awaited `sleep(n)`-style helper, and `waitForTimeout`.",
+        "Disallow fixed waits in vitest tests: a Promise only `setTimeout` settles, `setTimeout` from `node:timers/promises`, an awaited `sleep(n)`-style helper, `waitForTimeout` and `Effect.sleep` in live tests.",
     },
     schema: [],
     messages: {
+      liveSleep:
+        "Use `it.effect` with `TestClock` or wait for the operation to complete instead of sleeping in a live test.",
       fixedWait:
         "Wait on the condition instead of a fixed wait ({{wait}}): advance fake time with `vi.useFakeTimers()` and `vi.advanceTimersByTimeAsync`, or poll with `vi.waitFor` or `expect.poll`.",
     },
@@ -145,6 +202,10 @@ export const noFixedWaitInTests: Rule = defineRule({
         inTestFile = importsVitest(program)
       },
       CallExpression(node) {
+        if (liveSleep(context, node)) {
+          context.report({ node, messageId: "liveSleep" })
+          return
+        }
         let wait: string | undefined
         if (
           memberPropertyName(unwrapExpression(node.callee)) === "waitForTimeout"
@@ -160,7 +221,11 @@ export const noFixedWaitInTests: Rule = defineRule({
         }
       },
       NewExpression(node) {
-        if (isTimerPromise(context, node) && applies(node)) {
+        if (
+          isTimerPromise(context, node) &&
+          applies(node) &&
+          !hasFakeClock(context, node)
+        ) {
           context.report({
             node,
             messageId: "fixedWait",

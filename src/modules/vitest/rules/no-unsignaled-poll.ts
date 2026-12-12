@@ -9,6 +9,7 @@ import {
   unwrapChain,
 } from "../../../lib/ast.ts"
 import type { FunctionNode } from "../../../lib/ast.ts"
+import { stringListOption } from "../../../lib/options.ts"
 import { isGlobalNamed } from "../../../lib/scope.ts"
 import {
   isBlindLoop,
@@ -16,6 +17,11 @@ import {
   isYieldStatement,
 } from "../internal/manual-waits.ts"
 import type { Loop } from "../internal/manual-waits.ts"
+import {
+  DEFAULT_RECORDERS,
+  pollsRecorder,
+  waitsForRecorder,
+} from "../internal/recorder-polls.ts"
 import { importsVitest, isInsideGlobalTest } from "../internal/test-files.ts"
 import { localValue, viMethod, vitestName } from "../internal/vitest-api.ts"
 
@@ -112,9 +118,24 @@ export const noUnsignaledPoll: Rule = defineRule({
     type: "problem",
     docs: {
       description:
-        "Require a completion signal for Vitest polling and disallow repeated scheduler yields used as waits.",
+        "Require a completion signal for Vitest polling and disallow polling spy history, request counts or repeated scheduler yields as waits.",
     },
-    schema: [],
+    schema: [
+      {
+        type: "object",
+        properties: {
+          recorderNames: {
+            type: "array",
+            items: { type: "string" },
+            uniqueItems: true,
+            default: [...DEFAULT_RECORDERS],
+            description:
+              "Names of collections that record calls or requests. Replaces the default list.",
+          },
+        },
+        additionalProperties: false,
+      },
+    ],
     messages: {
       waitFor:
         "Use `vi.waitUntil` for a predicate or assert inside `vi.waitFor`. Returning false still completes `vi.waitFor`.",
@@ -124,12 +145,15 @@ export const noUnsignaledPoll: Rule = defineRule({
         "Chain a matcher such as `.toBe(true)` to `expect.poll` and await the assertion.",
       constantPoll:
         "Read live state inside `expect.poll` or use a regular assertion for a constant value.",
+      recorder:
+        "Await the operation or its completion event, then assert on the recorded calls. A spy count can change before the operation finishes.",
       repeatedYield:
         "Wait for the operation's promise or event, or use `await expect.poll(readState).toBe(expected)` instead of counting scheduler turns.",
     },
   },
   createOnce(context) {
     let inTestFile = false
+    let recorders = DEFAULT_RECORDERS
     const checkPoll = (
       node: ESTree.CallExpression,
       first: ESTree.Node
@@ -145,9 +169,14 @@ export const noUnsignaledPoll: Rule = defineRule({
       }
       if (parent.type === "MemberExpression") {
         const callback = localValue(context, first)
-        const result = isFunctionNode(callback)
-          ? returnedExpression(callback)
-          : undefined
+        if (!isFunctionNode(callback)) {
+          return
+        }
+        if (pollsRecorder(callback, parent, recorders)) {
+          context.report({ node, messageId: "recorder" })
+          return
+        }
+        const result = returnedExpression(callback)
         if (result !== undefined && constantResult(context, result)) {
           context.report({ node, messageId: "constantPoll" })
         }
@@ -191,6 +220,8 @@ export const noUnsignaledPoll: Rule = defineRule({
     return {
       before() {
         inTestFile = false
+        const names = stringListOption(context, "recorderNames")
+        recorders = names === undefined ? DEFAULT_RECORDERS : new Set(names)
         const { text } = context.sourceCode
         return (
           /waitFor|waitUntil|poll/u.test(text) ||
@@ -221,6 +252,13 @@ export const noUnsignaledPoll: Rule = defineRule({
         }
         const callback = localValue(context, first)
         if (!isFunctionNode(callback)) {
+          return
+        }
+        if (
+          method === "waitFor" &&
+          waitsForRecorder(context, callback, recorders)
+        ) {
+          context.report({ node, messageId: "recorder" })
           return
         }
         const missing =

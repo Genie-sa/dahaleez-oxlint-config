@@ -2,14 +2,16 @@
 
 # `@dahaleez/vitest`
 
-In `typescript()`: auto-enabled when `vitest` is a dependency. Force it with `{ vitest: true | false }`.
+In `typescript()`: auto-enabled when `vitest` or `@effect/vitest` is a dependency. Force it with `{ vitest: true | false }`.
 
 | Rule | Description |
 | --- | --- |
-| [`no-fixed-wait-in-tests`](#dahaleezvitestno-fixed-wait-in-tests) | Disallow fixed waits in vitest tests: a Promise only `setTimeout` settles, `setTimeout` from `node:timers/promises`, an awaited `sleep(n)`-style helper, and `waitForTimeout`. |
-| [`no-flake-masking`](#dahaleezvitestno-flake-masking) | Disallow positive Vitest retry counts and test or hook timeouts above the configured limit (10,000 ms by default). |
+| [`no-fixed-wait-in-tests`](#dahaleezvitestno-fixed-wait-in-tests) | Disallow fixed waits in vitest tests: a Promise only `setTimeout` settles, `setTimeout` from `node:timers/promises`, an awaited `sleep(n)`-style helper, `waitForTimeout` and `Effect.sleep` in live tests. |
+| [`no-flake-masking`](#dahaleezvitestno-flake-masking) | Disallow positive Vitest retry counts, Effect Vitest `flakyTest` and test or hook timeouts above the configured limit (10,000 ms by default). |
+| [`no-flake-masking-timeout`](#dahaleezvitestno-flake-masking-timeout) | Flag explicit Vitest timeout overrides in tests, hooks and configuration, including computed deadlines. |
+| [`no-test-doubles`](#dahaleezvitestno-test-doubles) | Flag implemented Vitest mocks, stubbed globals, prototype replacements and `Layer.mock`. Allow observation with `vi.fn()` and `vi.spyOn()`. |
 | [`no-test-exports`](#dahaleezvitestno-test-exports) | Disallow exports from a test file (`*.test.*`, `*.spec.*`, `*.integration.*` or `*.e2e.*` importing `vitest` or `@effect/vitest`): a test that another file imports runs its suite there too. |
-| [`no-unsignaled-poll`](#dahaleezvitestno-unsignaled-poll) | Require a completion signal for Vitest polling and disallow repeated scheduler yields used as waits. |
+| [`no-unsignaled-poll`](#dahaleezvitestno-unsignaled-poll) | Require a completion signal for Vitest polling and disallow polling spy history, request counts or repeated scheduler yields as waits. |
 
 Native rules this module turns on:
 
@@ -60,7 +62,7 @@ Native rules this module turns on:
 
 ## `@dahaleez/vitest/no-fixed-wait-in-tests`
 
-Disallow fixed waits in vitest tests: a Promise only `setTimeout` settles, `setTimeout` from `node:timers/promises`, an awaited `sleep(n)`-style helper, and `waitForTimeout`.
+Disallow fixed waits in vitest tests: a Promise only `setTimeout` settles, `setTimeout` from `node:timers/promises`, an awaited `sleep(n)`-style helper, `waitForTimeout` and `Effect.sleep` in live tests.
 
 - **Default:** on
 - **Type information:** not needed
@@ -68,7 +70,7 @@ Disallow fixed waits in vitest tests: a Promise only `setTimeout` settles, `setT
 
 ## `@dahaleez/vitest/no-flake-masking`
 
-Disallow positive Vitest retry counts and test or hook timeouts above the configured limit (10,000 ms by default).
+Disallow positive Vitest retry counts, Effect Vitest `flakyTest` and test or hook timeouts above the configured limit (10,000 ms by default).
 
 - **Default:** on
 - **Type information:** not needed
@@ -93,6 +95,51 @@ Options schema:
 ]
 ```
 
+## `@dahaleez/vitest/no-flake-masking-timeout`
+
+Flag explicit Vitest timeout overrides in tests, hooks and configuration, including computed deadlines.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
+Shipped setting:
+
+```json
+[
+  "error",
+  {
+    "coveredAboveMs": 10000
+  }
+]
+```
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "properties": {
+      "coveredAboveMs": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Skip known values above this limit when no-flake-masking already reports them."
+      }
+    },
+    "additionalProperties": false
+  }
+]
+```
+
+## `@dahaleez/vitest/no-test-doubles`
+
+Flag implemented Vitest mocks, stubbed globals, prototype replacements and `Layer.mock`. Allow observation with `vi.fn()` and `vi.spyOn()`.
+
+- **Default:** on
+- **Type information:** not needed
+- **Fix:** —
+
 ## `@dahaleez/vitest/no-test-exports`
 
 Disallow exports from a test file (`*.test.*`, `*.spec.*`, `*.integration.*` or `*.e2e.*` importing `vitest` or `@effect/vitest`): a test that another file imports runs its suite there too.
@@ -103,8 +150,36 @@ Disallow exports from a test file (`*.test.*`, `*.spec.*`, `*.integration.*` or 
 
 ## `@dahaleez/vitest/no-unsignaled-poll`
 
-Require a completion signal for Vitest polling and disallow repeated scheduler yields used as waits.
+Require a completion signal for Vitest polling and disallow polling spy history, request counts or repeated scheduler yields as waits.
 
 - **Default:** on
 - **Type information:** not needed
 - **Fix:** —
+
+Options schema:
+
+```json
+[
+  {
+    "type": "object",
+    "properties": {
+      "recorderNames": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true,
+        "default": [
+          "requests",
+          "recordedRequests",
+          "requestedChunks",
+          "requestLog",
+          "recordedCalls"
+        ],
+        "description": "Names of collections that record calls or requests. Replaces the default list."
+      }
+    },
+    "additionalProperties": false
+  }
+]
+```
