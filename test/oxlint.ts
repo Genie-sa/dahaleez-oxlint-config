@@ -110,9 +110,16 @@ export const lintProject = async (
       mkdirSync(dirname(join(dir, path)), { recursive: true })
       writeFileSync(join(dir, path), contents)
     }
-    const { stdout } = await run(
+    const { stdout, stderr } = await run(
       OXLINT,
-      ["--format", "json", "oxlint.config.mts", ...Object.keys(project.files)],
+      // why: Limit per-thread parser buffers so Linux runners can fork tsrs while Vitest runs fixtures in parallel.
+      [
+        "--threads=1",
+        "--format",
+        "json",
+        "oxlint.config.mts",
+        ...Object.keys(project.files),
+      ],
       { cwd: dir, maxBuffer: 64 * 1024 * 1024 }
     ).catch((error: unknown) => {
       const printed = outputOf(error, "stdout")
@@ -121,8 +128,11 @@ export const lintProject = async (
           cause: error,
         })
       }
-      return { stdout: printed }
+      return { stdout: printed, stderr: outputOf(error, "stderr") }
     })
+    if (stderr.includes("dahaleez: tsrs request failed")) {
+      throw new Error(stderr)
+    }
     if (!stdout.trimStart().startsWith("{")) {
       throw new Error(`oxlint did not lint:\n${stdout}`)
     }

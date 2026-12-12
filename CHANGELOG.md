@@ -1,5 +1,19 @@
 # dahaleez-oxlint-config
 
+## 0.6.0
+
+### Minor Changes
+
+- a1291fb: Enable four Effect UI rules in `effect()` for stateless models, optional
+  children, update handler spacing and test harness names. Run `oxlint --fix`
+  to separate adjacent handler lines or use `effect({ ui: false })` to turn
+  off the group.
+- cdbd845: Report explicit Vitest timeouts and test doubles that replace real behavior
+  as errors by default. Timeouts above 10,000 ms still produce a single error.
+  Flag live Effect sleeps, `flakyTest` and polling of spy history or request
+  counts. Enable the Vitest rules when a project declares either
+  `@effect/vitest` or `vitest`.
+
 ## 0.5.0
 
 ### Minor Changes
